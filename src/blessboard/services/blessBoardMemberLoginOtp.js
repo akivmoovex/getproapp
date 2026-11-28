@@ -11,6 +11,7 @@ const { OTP_POLICY } = require("../../platform/otp/otpPolicy");
 const { resolveOtpActivation } = require("../../platform/otp/otpActivation");
 const { evaluateOtpSessionGate } = require("../../platform/otp/otpSessionGate");
 const { loginOtpObserverAuthorized } = require("../../platform/otp/otpQaLoginObserver");
+const { qaEmailOtpActive, resendProviderAccepted } = require("../../platform/otp/qaEmailOtp");
 
 const WORKFLOW = "blessboard.member_login";
 const COOKIE = "bb_member_login_otp";
@@ -22,6 +23,7 @@ const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function memberLoginOtpActive(env) {
+  if (qaEmailOtpActive(env)) return true;
   if (resolveOtpActivation(env).status === "ACTIVE") return true;
   return loginOtpObserverAuthorized(env);
 }
@@ -152,7 +154,8 @@ function deliveryWasAccepted(started, env) {
   if (!started || !started.attemptId) return false;
   const reason = String(started.reason || "");
   if (ACCEPTED_DELIVERY.has(reason)) return true;
-  return reason === "qa_observer_accepted" && loginOtpObserverAuthorized(env);
+  if (reason === "qa_observer_accepted" && loginOtpObserverAuthorized(env)) return true;
+  return resendProviderAccepted(reason) && qaEmailOtpActive(env);
 }
 
 function gateActivation(env) {

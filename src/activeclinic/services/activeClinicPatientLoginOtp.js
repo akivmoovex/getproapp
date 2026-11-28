@@ -11,6 +11,7 @@ const { OTP_POLICY } = require("../../platform/otp/otpPolicy");
 const { resolveOtpActivation } = require("../../platform/otp/otpActivation");
 const { evaluateOtpSessionGate } = require("../../platform/otp/otpSessionGate");
 const { acPatientLoginOtpObserverAuthorized } = require("../../platform/otp/otpQaLoginObserver");
+const { qaEmailOtpActive, resendProviderAccepted } = require("../../platform/otp/qaEmailOtp");
 
 const WORKFLOW = "activeclinic.patient_login";
 const COOKIE = "ac_patient_login_otp";
@@ -20,7 +21,8 @@ const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function patientLoginOtpActive(env) {
-  return acPatientLoginOtpObserverAuthorized(env);
+  if (acPatientLoginOtpObserverAuthorized(env)) return true;
+  return qaEmailOtpActive(env);
 }
 
 function resolveServerLoginBinding(account) {
@@ -148,7 +150,8 @@ function deliveryWasAccepted(started, env) {
   if (!started || !started.attemptId) return false;
   const reason = String(started.reason || "");
   if (ACCEPTED_DELIVERY.has(reason)) return true;
-  return reason === "qa_observer_accepted" && patientLoginOtpActive(env);
+  if (reason === "qa_observer_accepted" && acPatientLoginOtpObserverAuthorized(env)) return true;
+  return resendProviderAccepted(reason) && qaEmailOtpActive(env);
 }
 
 function gateActivation(env) {

@@ -34,6 +34,11 @@ const {
   checkVerification,
   STATUS: OTP_STATUS,
 } = require("./otp/blessBoardOtpService");
+const { qaEmailOtpActive } = require("../../platform/otp/qaEmailOtp");
+const {
+  beginEligibleRecoveryOtp,
+  completeEligibleRecoveryOtp,
+} = require("../../platform/otp/otpPasswordRecoveryBridge");
 
 const RESULT = Object.freeze({
   OK: "ok",
@@ -614,7 +619,6 @@ async function beginMemberPasswordRecovery(db, input, env) {
   if (
     !member ||
     !member.userId ||
-    !member.phoneNormalized ||
     String(member.portalAccessStatus || "") === PORTAL_ACCESS_STATUS.BLOCKED
   ) {
     await auditAuth(db, {
@@ -624,6 +628,60 @@ async function beginMemberPasswordRecovery(db, input, env) {
       churchId,
       metadata: { sent: false },
     });
+    return { ok: true, code: RESULT.OK, message: NEUTRAL_RECOVERY, sent: false };
+  }
+
+  if (qaEmailOtpActive(env)) {
+    const user = await db.query(
+      `SELECT email_normalized, email_verified_at FROM blessboard.users WHERE id = $1`,
+      [member.userId]
+    );
+    const row = user.rows[0];
+    const email = String((row && row.email_normalized) || "").trim().toLowerCase();
+    if (!row || !row.email_verified_at || !email) {
+      return { ok: true, code: RESULT.OK, message: NEUTRAL_RECOVERY, sent: false };
+    }
+    const otpGate = await beginEligibleRecoveryOtp(
+      {
+        workflow: "blessboard.forgot_password",
+        env,
+        found: true,
+        organizationId,
+        accountId: member.userId,
+        identifier: email,
+        channel: "email",
+        activation: "ACTIVE",
+      },
+      env
+    );
+    if (otpGate.reason !== "resend" || !otpGate.attemptId) {
+      return { ok: true, code: RESULT.OK, message: NEUTRAL_RECOVERY, sent: false };
+    }
+    const draft = {
+      v: 1,
+      exp: Date.now() + DRAFT_TTL_MS,
+      purpose: "recovery",
+      channel: "email",
+      organizationId,
+      churchId,
+      memberId: member.id,
+      memberNumber: member.memberNumber,
+      userId: member.userId,
+      verificationId: otpGate.attemptId,
+      email,
+    };
+    return {
+      ok: true,
+      code: RESULT.OK,
+      message: NEUTRAL_RECOVERY,
+      sent: true,
+      delivered: false,
+      draftToken: signDraft(draft, draftSecret(env)),
+      challenge: { id: otpGate.attemptId },
+    };
+  }
+
+  if (!member.phoneNormalized) {
     return { ok: true, code: RESULT.OK, message: NEUTRAL_RECOVERY, sent: false };
   }
 
@@ -713,6 +771,29 @@ async function completeMemberPasswordRecovery(db, input, env, deps) {
     };
   }
 
+  if (draft.channel === "email") {
+    const completed = await completeEligibleRecoveryOtp(
+      {
+        workflow: "blessboard.forgot_password",
+        env,
+        organizationId: draft.organizationId,
+        accountId: draft.userId,
+        identifier: draft.email,
+        channel: "email",
+        attemptId: verificationId,
+        code: input.code,
+        activation: "ACTIVE",
+      },
+      env
+    );
+    if (!completed.proceedWithLinkReset || completed.gate.sessionComplete !== true) {
+      return {
+        ok: false,
+        code: RESULT.OTP_FAILED,
+        message: "Verification failed. Check the code and try again.",
+      };
+    }
+  } else {
   const checkOtp =
     (deps && typeof deps.checkVerification === "function"
       ? deps.checkVerification
@@ -734,6 +815,7 @@ async function completeMemberPasswordRecovery(db, input, env, deps) {
       message: "Verification failed. Check the code and try again.",
       detail: checked,
     };
+  }
   }
 
   const updateHash =

@@ -32,6 +32,16 @@ const {
   blessBoardPhoneFieldLocals,
 } = require("../services/resolveBlessBoardFormPhone");
 const authRepo = require("../repositories/blessBoardAuthRepository");
+const { qaEmailOtpActive, resendProviderAccepted } = require("../../platform/otp/qaEmailOtp");
+
+function recoveryActivation(env) {
+  return qaEmailOtpActive(env) ? "ACTIVE" : undefined;
+}
+
+function recoveryAccepted(reason, env) {
+  if (reason === "qa_observer_accepted" || reason === "fake_accepted") return true;
+  return resendProviderAccepted(reason) && qaEmailOtpActive(env);
+}
 
 function clientIp(req) {
   const xf = req && req.headers && req.headers["x-forwarded-for"];
@@ -243,9 +253,20 @@ function createPasswordResetRouter(opts) {
         accountId: resolvedUser && resolvedUser.id,
         identifier: emailForReset || emailRaw || phoneResolved.e164 || null,
         channel: "email",
+        activation: recoveryActivation(env),
       },
       env
     );
+    if (otpGate.requireCode && !recoveryAccepted(otpGate.reason, env)) {
+      const html = renderV5Ejs(
+        "apex/forgot-password.ejs",
+        forgotLocals(req, res, {
+          error: "A verification code could not be sent. Try again shortly.",
+          emailValue: emailForReset || emailRaw,
+        })
+      );
+      return res.status(503).type("html").send(html);
+    }
     if (otpGate.requireCode) {
       const html = renderV5Ejs(
         "apex/forgot-password.ejs",
@@ -311,6 +332,7 @@ function createPasswordResetRouter(opts) {
         channel: "email",
         attemptId: req.body && req.body.otp_attempt_id,
         code: req.body && req.body.otp_code,
+        activation: recoveryActivation(env),
       },
       env
     );

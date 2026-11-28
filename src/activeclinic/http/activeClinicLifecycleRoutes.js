@@ -31,6 +31,16 @@ const {
 const {
   acRecoveryOtpObserverAuthorized,
 } = require("../../platform/otp/otpQaLoginObserver");
+const { qaEmailOtpActive, resendProviderAccepted } = require("../../platform/otp/qaEmailOtp");
+
+function recoveryActivation(env) {
+  return acRecoveryOtpObserverAuthorized(env) || qaEmailOtpActive(env) ? "ACTIVE" : undefined;
+}
+
+function recoveryAccepted(reason, env) {
+  if (reason === "qa_observer_accepted" || reason === "fake_accepted") return true;
+  return resendProviderAccepted(reason) && qaEmailOtpActive(env);
+}
 const { PASSWORD_MIN } = require("../../platform/services/platformIdentityCredentialService");
 const {
   renderActivatePage,
@@ -218,10 +228,21 @@ function registerActiveClinicLifecycleRoutes(app, deps) {
           accountId: peek && peek.accountId,
           identifier: (peek && peek.normalized) || identifier,
           channel: peek && peek.kind === "phone" ? "sms" : "email",
-          activation: acRecoveryOtpObserverAuthorized(env) ? "ACTIVE" : undefined,
+          activation: recoveryActivation(env),
         },
         env
       );
+      if (otpGate.requireCode && !recoveryAccepted(otpGate.reason, env)) {
+        return res.status(503).type("html").send(
+          renderForgotPage({
+            csrfToken,
+            message: null,
+            error: "A verification code could not be sent. Try again shortly.",
+            identifier,
+            phoneCountry: req.body && req.body.phone_country,
+          })
+        );
+      }
       if (otpGate.requireCode) {
         return res.status(401).type("html").send(
           renderForgotPage({
@@ -280,7 +301,7 @@ function registerActiveClinicLifecycleRoutes(app, deps) {
           channel: "email",
           attemptId: req.body && req.body.otp_attempt_id,
           code: req.body && req.body.otp_code,
-          activation: acRecoveryOtpObserverAuthorized(env) ? "ACTIVE" : undefined,
+          activation: recoveryActivation(env),
         },
         env
       );

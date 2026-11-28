@@ -233,8 +233,36 @@ async function resetPatientPassword(db, input) {
   }
 }
 
+async function peekPatientForEmailRecovery(db, input) {
+  const identifier = String((input && input.identifier) || "").trim();
+  const organizationId = String((input && input.organizationId) || "").trim();
+  const email = normalizeEmail(identifier);
+  if (!email || !EMAIL_RE.test(email) || !organizationId) {
+    return { found: false };
+  }
+  const rows = await identityRepo.findIdentitiesByNormalizedContact(db, {
+    emailNormalized: email,
+  });
+  if (rows.length !== 1) return { found: false };
+  const patientRow = await db.query(
+    `SELECT id FROM activeclinic.patients
+      WHERE platform_identity_id = $1 AND organization_id = $2 AND status = 'active'
+      LIMIT 1`,
+    [rows[0].id, organizationId]
+  );
+  if (!patientRow.rows[0]) return { found: false };
+  return {
+    found: true,
+    accountId: rows[0].id,
+    organizationId,
+    email,
+    patientId: patientRow.rows[0].id,
+  };
+}
+
 module.exports = {
   RESULT,
   requestPatientPasswordReset,
+  peekPatientForEmailRecovery,
   resetPatientPassword,
 };

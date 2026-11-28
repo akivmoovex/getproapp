@@ -55,7 +55,9 @@ const {
 const {
   requestPatientPasswordReset,
   resetPatientPassword,
+  peekPatientForEmailRecovery,
 } = require("../services/activeClinicPatientPortalPasswordService");
+const { qaEmailOtpActive } = require("../../platform/otp/qaEmailOtp");
 const {
   verifyPlatformIdentityPassword,
 } = require("../../platform/services/platformIdentityCredentialService");
@@ -749,6 +751,61 @@ function registerActiveClinicPatientPortalRoutes(app, deps) {
         }
 
         const identifier = String((req.body && req.body.identifier) || "").trim();
+        if (qaEmailOtpActive(env)) {
+          const peek = await peekPatientForEmailRecovery(getPool(), {
+            identifier,
+            organizationId: clinic.organizationId,
+          });
+          const { beginEligibleRecoveryOtp } = require("../../platform/otp/otpPasswordRecoveryBridge");
+          const otpGate = await beginEligibleRecoveryOtp(
+            {
+              workflow: "activeclinic.patient_forgot_password",
+              env,
+              found: peek.found,
+              organizationId: clinic.organizationId,
+              accountId: peek.accountId,
+              identifier: peek.email || identifier,
+              channel: "email",
+              activation: "ACTIVE",
+            },
+            env
+          );
+          const csrfToken = issuePageCsrf(res, env, isProduction);
+          if (peek.found && otpGate.reason !== "resend") {
+            return res.status(503).type("html").send(
+              renderPatientView("patient/forgot-password", {
+                csrfToken,
+                csrfField: CSRF_FIELD,
+                clinicKey,
+                error: "A verification code could not be sent. Try again shortly.",
+              })
+            );
+          }
+          if (otpGate.requireCode && otpGate.reason === "resend") {
+            return res.status(401).type("html").send(
+              renderPatientView("patient/forgot-password", {
+                csrfToken,
+                csrfField: CSRF_FIELD,
+                clinicKey,
+                error: "Enter the verification code sent to your email.",
+                identifier,
+                otpRequired: true,
+                otpAttemptId: otpGate.attemptId || null,
+                otpReason: "resend",
+                otpAccountId: peek.accountId,
+                otpOrganizationId: clinic.organizationId,
+              })
+            );
+          }
+          return res.status(200).type("html").send(
+            renderPatientView("patient/forgot-password", {
+              csrfToken,
+              csrfField: CSRF_FIELD,
+              clinicKey,
+              success: "If your account exists, a verification code will be sent.",
+            })
+          );
+        }
         const {
           holdPasswordRecoveryIfOtpRequired,
         } = require("../../platform/otp/otpPasswordRecoveryBridge");
@@ -816,6 +873,88 @@ function registerActiveClinicPatientPortalRoutes(app, deps) {
               success: successMsg,
             })
           );
+      } catch (err) {
+        return next(err);
+      }
+    }
+  );
+
+  app.post(
+    "/clinics/:clinicKey/patient/forgot-password/otp-verify",
+    passwordResetLimiter,
+    async (req, res, next) => {
+      try {
+        const clinicKey = req.params.clinicKey;
+        const clinic = await resolveClinicContext(clinicKey);
+        if (!clinic) return sendPatientClinicNotFound(res, env, isProduction);
+        if (!qaEmailOtpActive(env) || !validateCsrf(req, req.body && req.body[CSRF_FIELD], env)) {
+          const csrfToken = issuePageCsrf(res, env, isProduction);
+          return res.status(403).type("html").send(
+            renderPatientView("patient/forgot-password", {
+              csrfToken,
+              csrfField: CSRF_FIELD,
+              clinicKey,
+              error: "Verification failed. Request a new code.",
+            })
+          );
+        }
+        if (String((req.body && req.body.otp_organization_id) || "") !== String(clinic.organizationId)) {
+          const csrfToken = issuePageCsrf(res, env, isProduction);
+          return res.status(401).type("html").send(
+            renderPatientView("patient/forgot-password", {
+              csrfToken,
+              csrfField: CSRF_FIELD,
+              clinicKey,
+              error: "Verification failed. Request a new code.",
+            })
+          );
+        }
+        const { completeEligibleRecoveryOtp } = require("../../platform/otp/otpPasswordRecoveryBridge");
+        const completed = await completeEligibleRecoveryOtp(
+          {
+            workflow: "activeclinic.patient_forgot_password",
+            env,
+            organizationId: clinic.organizationId,
+            accountId: req.body && req.body.otp_account_id,
+            identifier: req.body && req.body.identifier,
+            channel: "email",
+            attemptId: req.body && req.body.otp_attempt_id,
+            code: req.body && req.body.otp_code,
+            activation: "ACTIVE",
+          },
+          env
+        );
+        if (!completed.proceedWithLinkReset || completed.gate.sessionComplete !== true) {
+          const csrfToken = issuePageCsrf(res, env, isProduction);
+          return res.status(401).type("html").send(
+            renderPatientView("patient/forgot-password", {
+              csrfToken,
+              csrfField: CSRF_FIELD,
+              clinicKey,
+              error: "Verification failed. Request a new code.",
+              identifier: req.body && req.body.identifier,
+              otpRequired: true,
+              otpAttemptId: req.body && req.body.otp_attempt_id,
+              otpAccountId: req.body && req.body.otp_account_id,
+              otpOrganizationId: clinic.organizationId,
+            })
+          );
+        }
+        await requestPatientPasswordReset(getPool(), {
+          identifier: req.body && req.body.identifier,
+          deploymentCode,
+          organizationId: clinic.organizationId,
+          ip: clientIp(req),
+        });
+        const csrfToken = issuePageCsrf(res, env, isProduction);
+        return res.status(200).type("html").send(
+          renderPatientView("patient/forgot-password", {
+            csrfToken,
+            csrfField: CSRF_FIELD,
+            clinicKey,
+            success: "If your account exists, password reset instructions will follow.",
+          })
+        );
       } catch (err) {
         return next(err);
       }
