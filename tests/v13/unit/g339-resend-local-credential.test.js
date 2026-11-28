@@ -5,6 +5,7 @@ const assert = require("node:assert/strict");
 const { execFileSync } = require("child_process");
 const path = require("path");
 const { qaEmailOtpActive } = require("../../../src/platform/otp/qaEmailOtp");
+const { diagnoseResendOtpTransport } = require("../../../src/platform/email/resendOtpTransport");
 const { createResendAdapter, RESEND_EMAILS_URL } = require("../../../src/platform/email/resendEmailAdapter");
 const {
   FILE_NAME,
@@ -62,9 +63,37 @@ describe("local Resend QA credential", () => {
     assert.equal(sent.accepted, true);
     assert.equal(sent.delivered, false);
 
+    for (const product of ["activeclinic", "blessboard"]) {
+      const diagnosis = diagnoseResendOtpTransport(
+        { RESEND_API_KEY: loaded.key },
+        product
+      );
+      assert.equal(diagnosis.apiKeyConfigured, true);
+      assert.equal(diagnosis.liveSendAuthorized, false);
+    }
+
     const probe = await probeResendDomains(loaded.key);
-    assert.equal(probe.status, 200);
-    assert.equal(probe.parseOk, true);
+    const sendOnly = probe.status === 401 && probe.errorName === "restricted_api_key";
+    const readable = probe.status === 200 && probe.parseOk === true;
+    assert.ok(sendOnly || readable, `domains probe status ${probe.status}`);
     assert.ok(Array.isArray(probe.domains));
+    if (sendOnly) assert.equal(probe.domains.length, 0);
+  });
+
+  it("classifies a send-only domains response without a live email", async () => {
+    const probe = await probeResendDomains("re_test_key_not_a_secret", async () => ({
+      status: 401,
+      async text() {
+        return JSON.stringify({
+          name: "restricted_api_key",
+          message: "This API key is restricted to only send emails",
+        });
+      },
+    }));
+    assert.equal(probe.status, 401);
+    assert.equal(probe.errorName, "restricted_api_key");
+    assert.equal(probe.parseOk, false);
+    assert.deepEqual(probe.domains, []);
+    assert.equal(qaEmailOtpActive({ RESEND_API_KEY: "re_test_key_not_a_secret" }), false);
   });
 });

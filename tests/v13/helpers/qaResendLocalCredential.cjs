@@ -53,8 +53,9 @@ function loadQaResendCredential(root) {
   return { available: true, reason: "ready", key, names: Object.keys(env) };
 }
 
-async function probeResendDomains(apiKey) {
-  const response = await fetch("https://api.resend.com/domains", {
+async function probeResendDomains(apiKey, fetchImpl) {
+  const impl = fetchImpl || fetch;
+  const response = await impl("https://api.resend.com/domains", {
     method: "GET",
     redirect: "manual",
     headers: {
@@ -64,19 +65,29 @@ async function probeResendDomains(apiKey) {
   });
   const body = await response.text();
   let domains = [];
-  if (response.status === 200 && body) {
+  let errorName = "";
+  if (body) {
     try {
       const parsed = JSON.parse(body);
-      const rows = Array.isArray(parsed && parsed.data) ? parsed.data : [];
-      domains = rows.map((row) => ({
-        name: String((row && row.name) || ""),
-        status: String((row && row.status) || ""),
-      }));
+      const name = String((parsed && parsed.name) || "");
+      if (name && !name.includes("re_") && name.length <= 80) errorName = name;
+      if (response.status === 200) {
+        const rows = Array.isArray(parsed && parsed.data) ? parsed.data : [];
+        domains = rows.map((row) => ({
+          name: String((row && row.name) || ""),
+          status: String((row && row.status) || ""),
+        }));
+      }
     } catch {
-      return { status: response.status, domains: [], parseOk: false };
+      return { status: response.status, domains: [], errorName: "", parseOk: false };
     }
   }
-  return { status: response.status, domains, parseOk: response.status === 200 };
+  return {
+    status: response.status,
+    domains,
+    errorName,
+    parseOk: response.status === 200,
+  };
 }
 
 module.exports = {
