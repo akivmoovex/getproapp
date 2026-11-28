@@ -89,7 +89,7 @@ function diagnoseOtpReadiness(env, options) {
   if (storeMode({ env: source, pool: opts.pool }) === "unavailable_without_pool") {
     blockers.push("store_unavailable_without_pool");
   }
-  if (migration048Present()) blockers.push("unexpected_migration_048_present");
+  if (!migration048Present()) blockers.push("migration_048_source_absent");
   if (String(source.GETPRO_OTP_PROVIDER || "").trim().toLowerCase() === "resend") {
     if (!apiKeyConfigured) blockers.push("resend_api_key_missing");
     if (domains.length === 0) blockers.push("resend_verified_domains_unconfigured");

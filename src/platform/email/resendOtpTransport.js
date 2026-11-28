@@ -9,6 +9,7 @@ const { createResendAdapter } = require("./resendEmailAdapter");
 const { resolveProductSender, senderProfile } = require("./resendSenderCatalog");
 const { verificationTemplate } = require("./transactionalTemplates");
 const { isProductionSignal } = require("../otp/otpEnvironment");
+const { qaEmailOtpActive, loopbackResendUrl } = require("../otp/qaEmailOtp");
 const { resolveOtpActivation } = require("../otp/otpActivation");
 const {
   QA_SENDER_EMAIL,
@@ -32,9 +33,10 @@ const CATALOG_PURPOSES = new Set(["login", "password_recovery"]);
 function catalogEmailBlocker(source, input) {
   const env = source || {};
   const payload = input || {};
-  if (isProductionSignal(env) || String(env.NODE_ENV || "").trim().toLowerCase() === "production") {
-    return "production_environment";
+  if (String(env.NODE_ENV || "").trim().toLowerCase() === "production") {
+    return testingHostProductionNodeBlocker(env, payload);
   }
+  if (isProductionSignal(env)) return "production_environment";
   if (String(env.GETPRO_OTP_EMAIL_DELIVERY || "").trim() !== "owner-approved") {
     return "email_delivery_not_approved";
   }
@@ -44,6 +46,52 @@ function catalogEmailBlocker(source, input) {
   const pepper = String(env.GETPRO_OTP_PEPPER || "").trim();
   const sessionSecret = String(env.SESSION_SECRET || "").trim();
   if (pepper.length < 32 || (sessionSecret && pepper === sessionSecret)) return "otp_pepper_rejected";
+  return null;
+}
+
+/**
+ * Hostinger testing runs NODE_ENV=production. A send is allowed only for the
+ * exact testing deployment, with every owner flag, the pronline.org QA sender,
+ * one allowlisted recipient, and an operator attestation that migration 048
+ * is already applied. A production deployment identity is refused.
+ * This does not turn login OTP on by itself.
+ */
+function testingHostProductionNodeBlocker(env, input) {
+  const deployment = String(env.DEPLOYMENT_ENV || "").trim().toLowerCase();
+  const database = String(env.DATABASE_IDENTITY_ENV || "").trim().toLowerCase();
+  const code = String(env.PLATFORM_DEPLOYMENT_CODE || "").trim().toLowerCase();
+  if (deployment === "production" || database === "production") return "production_environment";
+  if (deployment !== "testing" || database !== "testing") return "testing_environment_required";
+  if (code !== "moovex-platform-testing") return "deployment_not_approved";
+  if (String(env.GETPRO_RESEND_SENDER_PROFILE || "").trim().toLowerCase() !== "hosted-qa") {
+    return "sender_profile_not_approved";
+  }
+  const domains = String(env.GETPRO_RESEND_VERIFIED_DOMAINS || "")
+    .split(",")
+    .map((item) => item.trim().toLowerCase())
+    .filter(Boolean);
+  if (domains.length !== 1 || domains[0] !== "pronline.org") return "verified_domain_not_exact";
+  if (String(env.GETPRO_OTP_EMAIL_DELIVERY || "").trim() !== "owner-approved") {
+    return "email_delivery_not_approved";
+  }
+  if (String(env.GETPRO_OTP_ACTIVATION || "").trim().toUpperCase() !== "ACTIVE") {
+    return "otp_activation_blocked";
+  }
+  if (String(env.GETPRO_OTP_SCHEMA_APPLIED || "").trim() !== "048") return "otp_schema_not_applied";
+  const purpose = String((input && input.purpose) || "").trim().toLowerCase();
+  if (!CATALOG_PURPOSES.has(purpose)) return "unauthorized_purpose";
+  const membership = assertQaRecipientMembership(env, input && input.destination);
+  if (!membership.ok) return membership.reason;
+  const pepper = String(env.GETPRO_OTP_PEPPER || "").trim();
+  const sessionSecret = String(env.SESSION_SECRET || "").trim();
+  if (
+    pepper.length < 32 ||
+    pepper === "g187-published-test-pepper-not-secret" ||
+    (sessionSecret && pepper === sessionSecret)
+  ) {
+    return "otp_pepper_rejected";
+  }
+  if (!String(env.RESEND_API_KEY || "").trim()) return "missing_api_key";
   return null;
 }
 
@@ -64,6 +112,7 @@ async function sendCatalogEmail(source, options, input, key, routed) {
     maxAttempts: 1,
     enforceApprovedSender: true,
     verifiedDomains: [routed.sender.domain],
+    emailsUrl: loopbackResendUrl(source),
     log: options.log,
   });
   let result;
@@ -104,6 +153,9 @@ async function sendCatalogEmail(source, options, input, key, routed) {
 function assertQaRecipientAllowed(env, destination) {
   const profile = senderProfile(env);
   if (profile !== "hosted-qa") return { ok: true, reason: "production_profile" };
+  if (qaEmailOtpActive(env) && String((env || {}).NODE_ENV || "").trim().toLowerCase() !== "production") {
+    return { ok: true, reason: "qa_email_bound_identity" };
+  }
   return assertQaRecipientMembership(env, destination);
 }
 
@@ -122,7 +174,9 @@ function diagnoseResendOtpTransport(env, productCode, deps) {
   const blockers = [];
   if (!routed.ok) blockers.push(routed.reason || "sender_not_ready");
   if (!apiKeyConfigured) blockers.push("missing_api_key");
-  if (profile === "hosted-qa" && !recipients.ok) blockers.push(recipients.reason);
+  const localQaEmail =
+    qaEmailOtpActive(source) && String(source.NODE_ENV || "").trim().toLowerCase() !== "production";
+  if (profile === "hosted-qa" && !recipients.ok && !localQaEmail) blockers.push(recipients.reason);
   const live = evaluateQaLiveDeliveryConfiguration(source, {
     productCode,
     destination: options.destination,
@@ -176,10 +230,9 @@ function createResendOtpEmailTransport(env, deps) {
     if (!recipientGate.ok) {
       return { ok: false, reason: recipientGate.reason, retryable: false };
     }
-    if (
-      senderProfile(source) !== "hosted-qa" &&
-      String(source.GETPRO_OTP_EMAIL_DELIVERY || "").trim() === "owner-approved"
-    ) {
+    const ownerApproved = String(source.GETPRO_OTP_EMAIL_DELIVERY || "").trim() === "owner-approved";
+    const productionNode = String(source.NODE_ENV || "").trim().toLowerCase() === "production";
+    if (ownerApproved && (senderProfile(source) !== "hosted-qa" || productionNode || qaEmailOtpActive(source))) {
       const catalog = await sendCatalogEmail(source, options, input, key, routed);
       if (catalog.ok === true && key) sent.add(key);
       return catalog;

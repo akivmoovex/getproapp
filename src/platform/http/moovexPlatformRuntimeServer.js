@@ -703,18 +703,20 @@ function createMoovexPlatformRuntimeApp(options) {
     return res.status(decision.status).json(decision.body);
   });
 
+  function qaExpireAllowed(remoteAddress) {
+    const { isLoopbackAddress, qaOtpObserverFixtureAuthorized } = require("../otp/otpQaLoginObserver");
+    const { qaEmailOtpActive } = require("../otp/qaEmailOtp");
+    return isLoopbackAddress(remoteAddress) && (qaOtpObserverFixtureAuthorized(env) || qaEmailOtpActive(env));
+  }
+
   app.post("/__platform/qa/activeclinic-recovery-otp-expire", async (req, res) => {
-    const { observeLoginOtpDelivery } = require("../otp/otpQaLoginObserver");
     const attemptId = String((req.query && req.query.attemptId) || "");
-    const decision = observeLoginOtpDelivery({
-      env,
-      remoteAddress: loginObserverAddress(req),
-      attemptId,
-    });
-    if (decision.status === 404 && decision.body && decision.body.error === "not_found") {
-      return res.status(404).json(decision.body);
+    if (!qaExpireAllowed(loginObserverAddress(req))) {
+      return res.status(404).json({ ok: false, error: "not_found" });
     }
-    if (decision.status === 400) return res.status(400).json(decision.body);
+    if (!/^[0-9a-f-]{36}$/i.test(attemptId)) {
+      return res.status(400).json({ ok: false, error: "attempt_id_required" });
+    }
     try {
       const pool = (opts.getPool || getPgPool)();
       const updated = await pool.query(
@@ -749,17 +751,13 @@ function createMoovexPlatformRuntimeApp(options) {
   });
 
   app.post("/__platform/qa/blessboard-login-otp-expire", async (req, res) => {
-    const { observeLoginOtpDelivery } = require("../otp/otpQaLoginObserver");
     const attemptId = String((req.query && req.query.attemptId) || "");
-    const decision = observeLoginOtpDelivery({
-      env,
-      remoteAddress: loginObserverAddress(req),
-      attemptId,
-    });
-    if (decision.status === 404 && decision.body && decision.body.error === "not_found") {
-      return res.status(404).json(decision.body);
+    if (!qaExpireAllowed(loginObserverAddress(req))) {
+      return res.status(404).json({ ok: false, error: "not_found" });
     }
-    if (decision.status === 400) return res.status(400).json(decision.body);
+    if (!/^[0-9a-f-]{36}$/i.test(attemptId)) {
+      return res.status(400).json({ ok: false, error: "attempt_id_required" });
+    }
     try {
       const pool = (opts.getPool || getPgPool)();
       const updated = await pool.query(

@@ -242,7 +242,7 @@ function createResendAdapter(opts) {
           if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function") {
             init.signal = AbortSignal.timeout(FETCH_TIMEOUT_MS);
           }
-          response = await fetchImpl(RESEND_EMAILS_URL, init);
+          response = await fetchImpl(options.emailsUrl || RESEND_EMAILS_URL, init);
         } catch (err) {
           lastCode = isTimeoutError(err) ? PROVIDER_CODE.TIMEOUT : PROVIDER_CODE.PROVIDER_UNAVAILABLE;
           if (attempt < maxAttempts) continue;

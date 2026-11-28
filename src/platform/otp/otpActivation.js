@@ -7,6 +7,7 @@
  */
 
 const { isProductionSignal } = require("./otpEnvironment");
+const { qaEmailOtpActive } = require("./qaEmailOtp");
 
 const BLOCK_REASONS = Object.freeze([
   "migration_not_applied",
@@ -24,6 +25,9 @@ function envActivationOverride(env) {
 function resolveOtpActivation(env, override) {
   const source = env || {};
   if (isProductionSignal(source)) {
+    if ((override === "ACTIVE" || envActivationOverride(source) === "ACTIVE") && qaEmailOtpActive(source)) {
+      return { status: "ACTIVE", reasons: [] };
+    }
     return { status: "BLOCKED", reasons: BLOCK_REASONS.slice() };
   }
   // Explicit call-site override wins for tests. Otherwise honor non-production
