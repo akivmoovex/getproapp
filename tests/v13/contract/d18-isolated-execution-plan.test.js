@@ -50,10 +50,13 @@ function authorized(stageExtra = {}) {
 }
 
 describe("D18 isolated execution plan", () => {
-  it("counts 223 migrations and seeds 001 through 011 without a connection", () => {
+  it("counts 224 migrations and seeds 001 through 011 without a connection", () => {
     const migrations = discoverMigrations();
     const seeds = discoverSeeds().map((file) => file.filename);
-    assert.equal(migrations.length, 223);
+    assert.equal(migrations.length, 224);
+    const otp = migrations.find((file) => file.filename === "048_otp_challenges.sql");
+    assert.ok(otp);
+    assert.match(otp.sql, /CREATE TABLE IF NOT EXISTS platform\.otp_challenges/);
     assert.deepEqual(seeds, [
       "001_deployments.sql",
       "002_products.sql",

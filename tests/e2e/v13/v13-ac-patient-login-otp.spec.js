@@ -19,8 +19,11 @@ function hold(testInfo, name) {
     process.env.GETPRO_V13_BROWSER_AUTHORIZED !== "1" ||
     process.env.GETPRO_V13_ALLOW_DB_WRITES !== "1" ||
     process.env.GETPRO_V13_DB_STAGES_AUTHORIZED !== "1" ||
-    process.env.GETPRO_AC_PATIENT_LOGIN_OTP_OBSERVER !== "1" ||
-    process.env.GETPRO_OTP_PROVIDER !== "qa-observer"
+    !(
+      (process.env.GETPRO_AC_PATIENT_LOGIN_OTP_OBSERVER === "1" &&
+        process.env.GETPRO_OTP_PROVIDER === "qa-observer") ||
+      (process.env.GETPRO_OTP_QA_EMAIL === "ACTIVE" && process.env.GETPRO_OTP_PROVIDER === "resend")
+    )
   ) {
     testInfo.annotations.push({ type: "v13-result", description: "NOT_RUN" });
     throw new Error(`NOT_RUN: ${name} waits for the isolated patient OTP observer`);
@@ -67,10 +70,32 @@ async function noSession(page) {
 }
 
 async function staffSignIn(page) {
+  if (process.env.GETPRO_OTP_QA_EMAIL === "ACTIVE") {
+    const staffContext = `context:${crypto.createHash("sha256").update("otp-ctx:activeclinic.staff_login").digest("hex")}:login`;
+    await withIsolatedDb((client) => client.query(
+      `DELETE FROM platform.otp_challenges
+        WHERE product_code = 'activeclinic' AND purpose = 'login' AND status = 'pending' AND consumed = false`
+    ));
+    await withIsolatedDb((client) => client.query(
+      `DELETE FROM platform.otp_rate_buckets
+        WHERE bucket_key = $1
+           OR bucket_key = 'provider:interface:email'
+           OR bucket_key LIKE 'account:activeclinic:%:login'
+           OR bucket_key LIKE 'identifier:%:login'`,
+      [staffContext]
+    ));
+  }
   await page.goto("/login");
   await page.locator("input[name='login_email']").fill(required("E2E_AC_ADMIN_EMAIL"));
   await page.locator("input[name='password']").fill(required("E2E_AC_ADMIN_PASSWORD"));
   await page.locator("form[data-ac-login-form] button[type='submit']").click();
+  if (process.env.GETPRO_OTP_QA_EMAIL === "ACTIVE") {
+    await expect(page.locator("[data-ac-otp-required='1']")).toBeVisible();
+    const attemptId = await page.locator("[data-ac-otp-attempt]").getAttribute("data-ac-otp-attempt");
+    const code = await require("./g339-resend-mock.cjs").readResendCode(attemptId);
+    await page.locator("input[name='otp_code']").fill(code);
+    await page.locator("form[data-ac-staff-otp-form] button[type='submit']").click();
+  }
   await expect(page).toHaveURL(/\/app/);
 }
 
@@ -116,11 +141,16 @@ async function startChallenge(page, member) {
   await expect(page.locator("[data-ac-otp-required='1']")).toBeVisible();
   const attemptId = await page.locator("[data-ac-otp-attempt]").getAttribute("data-ac-otp-attempt");
   expect(attemptId).toMatch(/^[0-9a-f-]{36}$/i);
-  const delivery = await page.request.get(
-    `/__platform/qa/activeclinic-recovery-otp-delivery?attemptId=${encodeURIComponent(attemptId)}`
-  );
-  expect(delivery.status()).toBe(200);
-  const code = String((await delivery.json()).code || "");
+  let code = "";
+  if (process.env.GETPRO_OTP_QA_EMAIL === "ACTIVE") {
+    code = await require("./g339-resend-mock.cjs").readResendCode(attemptId);
+  } else {
+    const delivery = await page.request.get(
+      `/__platform/qa/activeclinic-recovery-otp-delivery?attemptId=${encodeURIComponent(attemptId)}`
+    );
+    expect(delivery.status()).toBe(200);
+    code = String((await delivery.json()).code || "");
+  }
   assertDistinctCode(code);
   await expect(page.locator("body")).not.toContainText(code);
   await noSession(page);
@@ -133,9 +163,10 @@ test.describe("V13 AC patient login OTP", () => {
   const members = {};
 
   test.beforeAll(async ({ browser }) => {
+    await require("./g339-resend-mock.cjs").startResendMock();
     await withIsolatedDb((client) => client.query(
       `DELETE FROM platform.otp_rate_buckets WHERE bucket_key = ANY($1::text[])`,
-      [[contextBucket(), "provider:qa-observer:email"]]
+      [[contextBucket(), "provider:qa-observer:email", "provider:interface:email"]]
     ));
     const context = await browser.newContext();
     const page = await context.newPage();
@@ -303,6 +334,32 @@ test.describe("V13 AC patient login OTP", () => {
     await page.goto(`/clinics/${member.clinicKey}/patient/forgot-password`);
     await page.locator("input[name='identifier']").fill(member.email);
     await page.locator("form:has(input[name='identifier']) button[type='submit']").click();
+    if (process.env.GETPRO_OTP_QA_EMAIL === "ACTIVE") {
+      await expect(page.locator("[data-ac-otp-required='1']")).toBeVisible();
+      const attemptId = await page.locator("[data-ac-otp-attempt]").getAttribute("data-ac-otp-attempt");
+      const code = await require("./g339-resend-mock.cjs").readResendCode(attemptId);
+      await expect(page.locator("body")).not.toContainText(code);
+      await expect(page.locator("body")).not.toContainText(/TEST TOKEN/i);
+      await page.locator("input[name='otp_code']").fill(WRONG_CODE);
+      await page.locator("form[data-ac-otp-form='1'] button[type='submit']").click();
+      await expect(page.locator("body")).toContainText(/Verification failed/i);
+      await page.locator("input[name='otp_code']").fill(code);
+      await page.locator("form[data-ac-otp-form='1'] button[type='submit']").click();
+      await expect(page.locator("body")).toContainText(/password reset instructions will follow/i);
+      await expect(page.locator("body")).not.toContainText(/TEST TOKEN/i);
+      const bound = await withIsolatedDb((client) => client.query(
+        `SELECT i.email_normalized
+           FROM platform.identity_action_tokens t
+           JOIN platform.identities i ON i.id = t.platform_identity_id
+          WHERE i.email_normalized = $1
+          ORDER BY t.created_at DESC
+          LIMIT 1`,
+        [member.email]
+      ));
+      expect(bound.rows[0].email_normalized).toBe(member.email);
+      await noSession(page);
+      return;
+    }
     await expect(page.locator("body")).toContainText(/unavailable/i);
     await expect(page.locator("body")).not.toContainText(members.success.number);
     const body = await page.locator("body").innerText();

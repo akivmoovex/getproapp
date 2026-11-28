@@ -38,8 +38,10 @@ const input = {
 };
 
 describe("G181 OTP persistence readiness", () => {
-  it("keeps the forbidden migration path absent and matches the service columns", () => {
-    assert.equal(fs.existsSync(path.join(ROOT, "db/migrations/platform/048_otp_challenges.sql")), false);
+  it("keeps migration 048 idempotent and matches the service columns", () => {
+    const migration = read("db/migrations/platform/048_otp_challenges.sql");
+    assert.match(migration, /CREATE TABLE IF NOT EXISTS platform\.otp_challenges/);
+    assert.doesNotMatch(migration, /\b(DROP|DELETE|TRUNCATE)\b/i);
     const sql = read("docs/qa/V2132_G181_OTP_CHALLENGES.sql");
     assert.match(sql, /NOT APPLIED/);
     for (const column of [

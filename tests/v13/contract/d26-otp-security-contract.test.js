@@ -27,11 +27,10 @@ describe("D26 OTP contract", () => {
     }
   });
 
-  it("does not ship an OTP challenge migration or a production bypass", () => {
-    assert.equal(
-      fs.existsSync(path.join(ROOT, "db/migrations/platform/048_otp_challenges.sql")),
-      false
-    );
+  it("ships an idempotent OTP challenge migration and no production bypass", () => {
+    const migration = fs.readFileSync(path.join(ROOT, "db/migrations/platform/048_otp_challenges.sql"), "utf8");
+    assert.match(migration, /CREATE TABLE IF NOT EXISTS platform\.otp_challenges/);
+    assert.doesNotMatch(migration, /\b(DROP|DELETE|TRUNCATE)\b/i);
     const activation = fs.readFileSync(path.join(ROOT, "src/platform/otp/otpActivation.js"), "utf8");
     assert.match(activation, /migration_not_applied/);
     assert.match(activation, /provider_not_configured/);

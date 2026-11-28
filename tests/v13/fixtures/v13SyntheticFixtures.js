@@ -838,7 +838,7 @@ function isolateHttpClinic(clinic) {
   return {
     ...clinic,
     key: `${clinic.key}-${unique}`,
-    displayName: `${clinic.displayName} ${n}`,
+    displayName: `${clinic.displayName} ${unique}`,
     facilityKey: `${clinic.facilityKey}-${unique}`,
     adminEmail: mail(clinic.adminEmail),
     adminPhone: phone(clinic.adminPhone, 1),

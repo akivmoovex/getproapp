@@ -19,11 +19,23 @@ describe("G185 shared OTP persistence", () => {
         error.code = "BLOCKED_BY_SCHEMA";
         throw error;
       }
-      assert.equal(
-        fs.existsSync(path.join(__dirname, "../../../db/migrations/platform/048_otp_challenges.sql")),
-        false,
-        "reviewed disposable apply must not promote 048 into db/migrations"
+      const migration = fs.readFileSync(
+        path.join(__dirname, "../../../db/migrations/platform/048_otp_challenges.sql"),
+        "utf8"
       );
+      assert.match(migration, /CREATE TABLE IF NOT EXISTS platform\.otp_challenges/);
+      assert.doesNotMatch(migration, /\b(DROP|DELETE|TRUNCATE)\b/i);
+      const before = await pool.query(`SELECT count(*)::int AS n FROM platform.otp_challenges`);
+      const beforeBuckets = await pool.query(`SELECT count(*)::int AS n FROM platform.otp_rate_buckets`);
+      await pool.query(migration);
+      const after = await pool.query(`SELECT count(*)::int AS n FROM platform.otp_challenges`);
+      const afterBuckets = await pool.query(`SELECT count(*)::int AS n FROM platform.otp_rate_buckets`);
+      assert.equal(after.rows[0].n, before.rows[0].n);
+      assert.equal(afterBuckets.rows[0].n, beforeBuckets.rows[0].n);
+      const ledger = await pool.query(
+        `SELECT count(*)::int AS n FROM platform.schema_migrations WHERE module = 'platform' AND version = '048'`
+      );
+      assert.equal(ledger.rows[0].n, 0);
       await runSharedOtpPersistence(pool, connectionString);
     });
   });

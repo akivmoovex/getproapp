@@ -57,7 +57,7 @@ async function runG272EmailOtpPostgresLifecycle(options) {
   const ownsPool = !opts.pool;
   try {
     const readiness = await diagnoseOtpReadinessAsync(testingEnv(), { pool });
-    assert.equal(readiness.migration048Present, false);
+    assert.equal(readiness.migration048Present, true);
     assert.equal(readiness.deliveryActivated, false);
     assert.equal(readiness.schemaTables.otpChallenges, true);
     assert.equal(readiness.schemaTables.otpRateBuckets, true);

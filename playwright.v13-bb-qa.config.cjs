@@ -19,12 +19,25 @@ const runId = process.env.BLESSBOARD_E2E_RUN_ID || process.env.GETPRO_V13_CI_RUN
 process.env.BLESSBOARD_E2E_RUN_ID = runId;
 const platformHost = "admin.local.test";
 const d161Selected = process.env.GETPRO_BB_LOGIN_OTP_OBSERVER === "1";
+const resendSelected = process.env.GETPRO_OTP_QA_EMAIL === "ACTIVE";
 const serverEnv = buildLocalServerEnv(process.env, harness);
 delete serverEnv.GETPRO_OTP_ALLOW_FIXED_CODE;
 delete serverEnv.GETPRO_OTP_QA_LIVE_DELIVERY;
 delete serverEnv.RESEND_API_KEY;
 delete serverEnv.GETPRO_OTP_ACTIVATION;
-if (d161Selected) {
+if (resendSelected) {
+  serverEnv.GETPRO_OTP_QA_EMAIL = "ACTIVE";
+  serverEnv.GETPRO_OTP_ACTIVATION = "ACTIVE";
+  serverEnv.GETPRO_OTP_PROVIDER = "resend";
+  serverEnv.GETPRO_OTP_EMAIL_PROVIDER = "resend";
+  serverEnv.GETPRO_OTP_EMAIL_DELIVERY = "owner-approved";
+  serverEnv.GETPRO_RESEND_SENDER_PROFILE = "hosted-qa";
+  serverEnv.GETPRO_RESEND_VERIFIED_DOMAINS = "pronline.org";
+  serverEnv.GETPRO_OTP_SCHEMA_APPLIED = "048";
+  serverEnv.GETPRO_OTP_PEPPER = "g339-pepper-value-that-is-at-least-32";
+  serverEnv.RESEND_API_KEY = "re_test_key_not_a_secret";
+  serverEnv.GETPRO_RESEND_API_BASE = "http://127.0.0.1:4401/emails";
+} else if (d161Selected) {
   serverEnv.GETPRO_OTP_PROVIDER = "qa-observer";
   serverEnv.GETPRO_BB_LOGIN_OTP_OBSERVER = "1";
 } else {
@@ -34,13 +47,15 @@ if (d161Selected) {
 
 module.exports = defineConfig({
   testDir: "./tests/e2e/v13",
-  testMatch: d161Selected
-    ? /v13-d161-member-otp\.spec\.js/
-    : /v13-bb-qa-regression\.spec\.js/,
+  testMatch: resendSelected && process.env.GETPRO_G339_FLOW === "recovery"
+    ? /v13-g339-bb-recovery\.spec\.js/
+    : resendSelected || d161Selected
+      ? /v13-d161-member-otp\.spec\.js/
+      : /v13-bb-qa-regression\.spec\.js/,
   globalSetup: require.resolve("./tests/e2e/v13/v13-bb-global-setup.cjs"),
   globalTeardown: require.resolve("./tests/e2e/v13/v13-bb-global-teardown.cjs"),
   outputDir: path.join(__dirname, "test-results", "v13-bb-qa"),
-  timeout: d161Selected ? 180_000 : 90_000,
+  timeout: d161Selected || resendSelected ? 180_000 : 90_000,
   fullyParallel: false,
   workers: 1,
   retries: process.env.CI ? 1 : 0,

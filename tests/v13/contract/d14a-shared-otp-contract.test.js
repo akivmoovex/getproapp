@@ -47,7 +47,9 @@ describe("D14A OTP contracts", () => {
     const design = read("docs/platform/V213_D14A_OTP_FOUNDATION.md");
     assert.match(design, /NOT APPLIED/);
     assert.match(design, /code_hash/);
-    assert.equal(fs.existsSync(path.join(ROOT, "db/migrations/platform/048_otp_challenges.sql")), false);
+    const migration = read("db/migrations/platform/048_otp_challenges.sql");
+    assert.match(migration, /CREATE TABLE IF NOT EXISTS platform\.otp_challenges/);
+    assert.doesNotMatch(migration, /\b(DROP|DELETE|TRUNCATE)\b/i);
   });
 
   it("production startup rejects a fixed OTP flag and leaves delivery unconfigured", () => {

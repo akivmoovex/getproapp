@@ -40,13 +40,13 @@ describe("G272 email OTP readiness and recovery bridge", () => {
     assert.equal(report.activation, "BLOCKED");
     assert.equal(report.deliveryActivated, false);
     assert.equal(report.resendApiKeyConfigured, false);
-    assert.equal(report.migration048Present, false);
+    assert.equal(report.migration048Present, true);
     assert.equal(report.recoveryMode, "password_reset_link");
     assert.equal(report.emailOtpQaGoNoGo, "NO-GO");
     assert.equal(report.liveMailboxAuthorized, false);
     assert.ok(report.blockers.includes("resend_api_key_missing"));
     assert.equal(JSON.stringify(report).includes(PEPPER), false);
-    assert.equal(fs.existsSync(path.join(__dirname, "../../../db/migrations/platform/048_otp_challenges.sql")), false);
+    assert.equal(fs.existsSync(path.join(__dirname, "../../../db/migrations/platform/048_otp_challenges.sql")), true);
   });
 
   it("surfaces non-production GETPRO_OTP_ACTIVATION=ACTIVE in readiness", () => {

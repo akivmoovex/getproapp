@@ -22,12 +22,14 @@ test("member portal forms stay on the church path and the apex login stays tenan
   assert.equal(recovery.includes("Test code:"), false);
 });
 
-test("member OTP delivery is a testing-only harness and the challenge migration stays absent", () => {
+test("member OTP delivery is a testing-only harness and migration 048 does not delete rows", () => {
   const server = read("src/platform/http/moovexPlatformRuntimeServer.js");
   assert.match(server, /\/__platform\/qa\/blessboard-member-otp-delivery/);
   assert.match(server, /refused_non_testing_environment/);
   assert.match(server, /refused_non_testing_deployment/);
-  assert.equal(fs.existsSync(path.join(root, "db/migrations/platform/048_otp_challenges.sql")), false);
+  const migration = read("db/migrations/platform/048_otp_challenges.sql");
+  assert.match(migration, /CREATE TABLE IF NOT EXISTS platform\.otp_challenges/);
+  assert.doesNotMatch(migration, /\b(DROP|DELETE|TRUNCATE)\b/i);
 });
 
 test("website editor remains an existing invite role without member creation", () => {

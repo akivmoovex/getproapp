@@ -12,11 +12,11 @@ function read(rel) {
 }
 
 describe("G272 email OTP contracts", () => {
-  it("does not promote migration 048 and keeps deliveryActivated false in providers", () => {
-    assert.equal(
-      fs.existsSync(path.join(ROOT, "db/migrations/platform/048_otp_challenges.sql")),
-      false
-    );
+  it("ships an idempotent migration 048 and keeps deliveryActivated false in providers", () => {
+    const migration = read("db/migrations/platform/048_otp_challenges.sql");
+    assert.match(migration, /CREATE TABLE IF NOT EXISTS platform\.otp_challenges/);
+    assert.match(migration, /CREATE UNIQUE INDEX IF NOT EXISTS otp_challenges_attempt_uidx/);
+    assert.doesNotMatch(migration, /\b(DROP|DELETE|TRUNCATE)\b/i);
     const providers = read("src/platform/otp/otpProviders.js");
     assert.match(providers, /deliveryActivated: false/);
     assert.doesNotMatch(providers, /deliveryActivated:\s*true/);

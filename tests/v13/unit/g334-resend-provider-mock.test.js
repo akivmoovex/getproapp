@@ -4,6 +4,8 @@ const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
 const { createResendOtpEmailTransport } = require("../../../src/platform/email/resendOtpTransport");
 const { resolveOtpProvider } = require("../../../src/platform/otp/otpProviders");
+const { resolveOtpActivation } = require("../../../src/platform/otp/otpActivation");
+const { staffLoginOtpActive } = require("../../../src/activeclinic/services/activeClinicStaffLoginOtp");
 
 const KEY = "re_test_key_not_a_secret";
 const PEPPER = "g334-pepper-value-that-is-at-least-32";
@@ -153,6 +155,77 @@ describe("G334 shared Resend OTP provider", () => {
       idempotencyKey: "sms-1",
     });
     assert.equal(sms.ok, false);
+    assert.equal(mock.calls.length, 1);
+  });
+
+  it("allows one testing-host send and refuses production identity", async () => {
+    const recipient = "qa.mailbox@pronline.org";
+    const approved = {
+      NODE_ENV: "production",
+      DEPLOYMENT_ENV: "testing",
+      DATABASE_IDENTITY_ENV: "testing",
+      PLATFORM_DEPLOYMENT_CODE: "moovex-platform-testing",
+      GETPRO_OTP_PROVIDER: "resend",
+      GETPRO_OTP_EMAIL_PROVIDER: "resend",
+      GETPRO_OTP_ACTIVATION: "ACTIVE",
+      GETPRO_OTP_EMAIL_DELIVERY: "owner-approved",
+      GETPRO_OTP_SCHEMA_APPLIED: "048",
+      GETPRO_RESEND_SENDER_PROFILE: "hosted-qa",
+      GETPRO_RESEND_VERIFIED_DOMAINS: "pronline.org",
+      GETPRO_RESEND_QA_RECIPIENTS: recipient,
+      GETPRO_OTP_PEPPER: PEPPER,
+      SESSION_SECRET: "session-secret-different-from-pepper-32",
+      RESEND_API_KEY: KEY,
+    };
+    const mock = fetchMock(async () => jsonResponse(200, { id: "email_testing_host" }));
+    const sent = await createResendOtpEmailTransport(approved, { fetchImpl: mock.fetchImpl })({
+      productCode: "activeclinic",
+      purpose: "password_recovery",
+      destination: recipient,
+      text: `Your verification code is ${CODE}. It expires in 5 minutes.`,
+      idempotencyKey: "testing-host-1",
+    });
+    assert.equal(sent.ok, true);
+    assert.equal(sent.delivered, false);
+    assert.equal(mock.calls.length, 1);
+    const body = JSON.parse(mock.calls[0].init.body);
+    assert.equal(body.from, "ActiveClinic QA <qa-activeclinic@pronline.org>");
+    assert.equal(body.to[0], recipient);
+    assert.equal(resolveOtpActivation(approved).status, "BLOCKED");
+    assert.equal(staffLoginOtpActive(approved), false);
+
+    const production = await createResendOtpEmailTransport(
+      { ...approved, DEPLOYMENT_ENV: "production", DATABASE_IDENTITY_ENV: "production" },
+      { fetchImpl: mock.fetchImpl }
+    )({
+      productCode: "blessboard",
+      purpose: "login",
+      destination: recipient,
+      text: `Your verification code is ${CODE}. It expires in 5 minutes.`,
+      idempotencyKey: "production-identity",
+    });
+    assert.equal(production.reason, "production_environment");
+
+    const missingSchema = await createResendOtpEmailTransport(
+      { ...approved, GETPRO_OTP_SCHEMA_APPLIED: "" },
+      { fetchImpl: mock.fetchImpl }
+    )({
+      productCode: "blessboard",
+      purpose: "login",
+      destination: recipient,
+      text: `Your verification code is ${CODE}. It expires in 5 minutes.`,
+      idempotencyKey: "missing-schema",
+    });
+    assert.equal(missingSchema.reason, "otp_schema_not_applied");
+
+    const otherRecipient = await createResendOtpEmailTransport(approved, { fetchImpl: mock.fetchImpl })({
+      productCode: "blessboard",
+      purpose: "login",
+      destination: "other@pronline.org",
+      text: `Your verification code is ${CODE}. It expires in 5 minutes.`,
+      idempotencyKey: "other-recipient",
+    });
+    assert.equal(otherRecipient.reason, "qa_recipient_not_allowlisted");
     assert.equal(mock.calls.length, 1);
   });
 });

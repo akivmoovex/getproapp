@@ -13,7 +13,10 @@ function read(rel) {
 
 describe("G185 OTP store contract", () => {
   it("keeps the reviewed SQL unapplied and the D16 assertion unchanged", () => {
-    assert.equal(fs.existsSync(path.join(ROOT, "db/migrations/platform/048_otp_challenges.sql")), false);
+    const migration = read("db/migrations/platform/048_otp_challenges.sql");
+    assert.match(migration, /CREATE TABLE IF NOT EXISTS platform\.otp_challenges/);
+    assert.match(migration, /CREATE TABLE IF NOT EXISTS platform\.otp_rate_buckets/);
+    assert.doesNotMatch(migration, /\b(DROP|DELETE|TRUNCATE)\b/i);
     const sql = read("docs/qa/V2132_G181_OTP_CHALLENGES.sql");
     assert.match(sql, /NOT APPLIED/);
     assert.match(sql, /organization_id uuid NOT NULL/);

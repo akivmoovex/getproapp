@@ -25,7 +25,8 @@ function hold(testInfo, name) {
     process.env.GETPRO_V13_BROWSER_AUTHORIZED !== "1" ||
     process.env.GETPRO_V13_ALLOW_DB_WRITES !== "1" ||
     process.env.GETPRO_V13_DB_STAGES_AUTHORIZED !== "1" ||
-    process.env.GETPRO_AC_RECOVERY_OTP_OBSERVER !== "1"
+    process.env.GETPRO_AC_RECOVERY_OTP_OBSERVER !== "1" &&
+    !(process.env.GETPRO_OTP_QA_EMAIL === "ACTIVE" && process.env.GETPRO_OTP_PROVIDER === "resend")
   ) {
     testInfo.annotations.push({ type: "v13-result", description: "NOT_RUN" });
     throw new Error(`NOT_RUN: ${name} is implemented and waits for disposable browser authorization`);
@@ -66,7 +67,7 @@ async function cleanupAcOtpIdentities() {
   await withIsolatedDb(async (client) => {
     await client.query(
       `DELETE FROM platform.otp_rate_buckets WHERE bucket_key = ANY($1::text[])`,
-      [[recoveryContextBucket(), "provider:qa-observer:email"]]
+      [[recoveryContextBucket(), "provider:qa-observer:email", "provider:interface:email"]]
     );
     const pattern = `%${EMAIL_SUFFIX}`;
     const identities = await client.query(
@@ -175,11 +176,16 @@ async function requestOtp(page, member) {
   expect(attemptId).toMatch(/^[0-9a-f-]{36}$/i);
   await expect(page.locator("input[name='otp_account_id']")).toHaveValue(member.accountId);
   await expect(page.locator("input[name='otp_organization_id']")).toHaveValue(member.organizationId);
-  const delivery = await page.request.get(
-    `/__platform/qa/activeclinic-recovery-otp-delivery?attemptId=${encodeURIComponent(attemptId)}`
-  );
-  expect(delivery.status()).toBe(200);
-  const payload = await delivery.json();
+  let payload = { code: "" };
+  if (process.env.GETPRO_OTP_QA_EMAIL === "ACTIVE") {
+    payload = { code: await require("./g339-resend-mock.cjs").readResendCode(attemptId) };
+  } else {
+    const delivery = await page.request.get(
+      `/__platform/qa/activeclinic-recovery-otp-delivery?attemptId=${encodeURIComponent(attemptId)}`
+    );
+    expect(delivery.status()).toBe(200);
+    payload = await delivery.json();
+  }
   const code = String(payload.code || "");
   assertDistinctCode(code);
   await expect(page.locator("body")).not.toContainText(code);
@@ -199,6 +205,7 @@ test.describe("V13 AC email OTP recovery", () => {
   const members = {};
 
   test.beforeAll(async () => {
+    await require("./g339-resend-mock.cjs").startResendMock();
     await cleanupAcOtpIdentities();
     const stamp = Date.now();
     const passwordHash = await bcrypt.hash(MEMBER_PASSWORD, 8);
@@ -396,6 +403,13 @@ test.describe("V13 AC email OTP recovery", () => {
     await page.locator("input[name='login_email']").fill(member.email);
     await page.locator("input[name='password']").fill(RESET_PASSWORD);
     await page.locator("form[data-ac-login-form] button[type='submit']").click();
+    if (process.env.GETPRO_OTP_QA_EMAIL === "ACTIVE") {
+      await expect(page.locator("[data-ac-otp-required='1']")).toBeVisible();
+      const loginAttempt = await page.locator("[data-ac-otp-attempt]").getAttribute("data-ac-otp-attempt");
+      const loginCode = await require("./g339-resend-mock.cjs").readResendCode(loginAttempt);
+      await page.locator("input[name='otp_code']").fill(loginCode);
+      await page.locator("form[data-ac-staff-otp-form] button[type='submit']").click();
+    }
     await expect(page.locator("[data-ac-shell='staff-app']")).toBeVisible();
     const cookies = await page.context().cookies();
     expect(cookies.some((cookie) => /sid/i.test(cookie.name) && cookie.value)).toBe(true);
@@ -447,7 +461,7 @@ test.describe("V13 AC email OTP recovery", () => {
   test("AC-OTP missing observer challenge fails closed", async ({ page }, testInfo) => {
     hold(testInfo, "AC-OTP-OBSERVER-MISSING");
     const missing = await page.request.get("/__platform/qa/activeclinic-recovery-otp-delivery");
-    expect(missing.status()).toBe(400);
+    expect(missing.status()).toBe(process.env.GETPRO_OTP_QA_EMAIL === "ACTIVE" ? 404 : 400);
     expect(JSON.stringify(await missing.json())).not.toMatch(/\d{6}/);
     const unknown = await page.request.get(
       "/__platform/qa/activeclinic-recovery-otp-delivery?attemptId=11111111-1111-4111-8111-111111111111"

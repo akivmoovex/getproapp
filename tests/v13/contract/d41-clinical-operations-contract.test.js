@@ -23,6 +23,8 @@ describe("D41 operations contract", () => {
     const pharmacy = read("src/activeclinic/services/activeClinicPharmacyService.js");
     assert.match(pharmacy, /inventory_items[\s\S]{0,80}organization_id = \$2/);
     assert.equal(pharmacy.includes("function approveSubstitution"), false);
-    assert.equal(fs.existsSync(path.join(root, "db/migrations/platform/048_otp_challenges.sql")), false);
+    const otpMigration = read("db/migrations/platform/048_otp_challenges.sql");
+    assert.match(otpMigration, /CREATE TABLE IF NOT EXISTS platform\.otp_challenges/);
+    assert.doesNotMatch(otpMigration, /\b(DROP|DELETE|TRUNCATE)\b/i);
   });
 });

@@ -10,7 +10,9 @@ const ROOT = path.join(__dirname, "../../..");
 
 describe("community benefits contracts", () => {
   it("keeps the schema unapplied, posting disabled, and the test actor off the clinic server", () => {
-    assert.equal(fs.existsSync(path.join(ROOT, "db/migrations/platform/048_otp_challenges.sql")), false);
+    const otpMigration = fs.readFileSync(path.join(ROOT, "db/migrations/platform/048_otp_challenges.sql"), "utf8");
+    assert.match(otpMigration, /CREATE TABLE IF NOT EXISTS platform\.otp_challenges/);
+    assert.doesNotMatch(otpMigration, /\b(DROP|DELETE|TRUNCATE)\b/i);
     assert.equal(fs.existsSync(path.join(ROOT, "db/migrations/activeclinic/049_community_benefits.sql")), false);
     const sql = fs.readFileSync(path.join(ROOT, "docs/qa/community-benefits/V2132_COMMUNITY_BENEFITS_SCHEMA.sql"), "utf8");
     const statements = sql.split("\n").filter((line) => !line.trim().startsWith("--")).join("\n");

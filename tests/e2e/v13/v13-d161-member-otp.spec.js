@@ -21,7 +21,8 @@ function hold(testInfo, name) {
     process.env.GETPRO_V13_BROWSER_AUTHORIZED !== "1" ||
     process.env.GETPRO_V13_ALLOW_DB_WRITES !== "1" ||
     process.env.GETPRO_V13_DB_STAGES_AUTHORIZED !== "1" ||
-    process.env.GETPRO_BB_LOGIN_OTP_OBSERVER !== "1"
+    process.env.GETPRO_BB_LOGIN_OTP_OBSERVER !== "1" &&
+    !(process.env.GETPRO_OTP_QA_EMAIL === "ACTIVE" && process.env.GETPRO_OTP_PROVIDER === "resend")
   ) {
     testInfo.annotations.push({ type: "v13-result", description: "NOT_RUN" });
     throw new Error(`NOT_RUN: ${name} is implemented and waits for disposable browser authorization`);
@@ -116,11 +117,16 @@ async function beginLogin(page, member) {
   await expect(page.locator("input[name='otp_code']")).toBeVisible();
   const attemptId = await page.locator("form[data-bb-login-attempt]").getAttribute("data-bb-login-attempt");
   expect(attemptId).toMatch(/^[0-9a-f-]{36}$/i);
-  const delivery = await page.request.get(
-    `/__platform/qa/blessboard-login-otp-delivery?attemptId=${encodeURIComponent(attemptId)}`
-  );
-  expect(delivery.status()).toBe(200);
-  const payload = await delivery.json();
+  let payload = { code: "" };
+  if (process.env.GETPRO_OTP_QA_EMAIL === "ACTIVE") {
+    payload = { code: await require("./g339-resend-mock.cjs").readResendCode(attemptId) };
+  } else {
+    const delivery = await page.request.get(
+      `/__platform/qa/blessboard-login-otp-delivery?attemptId=${encodeURIComponent(attemptId)}`
+    );
+    expect(delivery.status()).toBe(200);
+    payload = await delivery.json();
+  }
   const code = String(payload.code || "");
   assertDistinctCode(code);
   await expect(page.locator("body")).not.toContainText(code);
@@ -139,7 +145,7 @@ async function cleanupD161Members() {
     // qa-observer provider bucket. Reset only those disposable counters.
     await client.query(
       `DELETE FROM platform.otp_rate_buckets WHERE bucket_key = ANY($1::text[])`,
-      [[memberLoginContextBucket(), "provider:qa-observer:email"]]
+      [[memberLoginContextBucket(), "provider:qa-observer:email", "provider:interface:email"]]
     );
     const pattern = `%${EMAIL_SUFFIX}`;
     const members = await client.query(
@@ -166,6 +172,7 @@ test.describe("V13 BB D161 member login OTP", () => {
   const members = {};
 
   test.beforeAll(async () => {
+    await require("./g339-resend-mock.cjs").startResendMock();
     await cleanupD161Members();
     const homeA = required("E2E_BB_PUBLIC_HOME_PATH");
     const homeB = homeA.replace("church-a", "church-b");
@@ -349,7 +356,7 @@ test.describe("V13 BB D161 member login OTP", () => {
   test("BB-OTP missing observer challenge fails closed", async ({ page }, testInfo) => {
     hold(testInfo, "BB-OTP-OBSERVER-MISSING");
     const missing = await page.request.get("/__platform/qa/blessboard-login-otp-delivery");
-    expect(missing.status()).toBe(400);
+    expect(missing.status()).toBe(process.env.GETPRO_OTP_QA_EMAIL === "ACTIVE" ? 404 : 400);
     expect(JSON.stringify(await missing.json())).not.toMatch(/\d{6}/);
     const unknown = await page.request.get(
       "/__platform/qa/blessboard-login-otp-delivery?attemptId=11111111-1111-4111-8111-111111111111"

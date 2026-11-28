@@ -53,9 +53,8 @@ describe("D38 identity contract", () => {
     const service = read("src/activeclinic/services/activeClinicPatientPortalRegistrationService.js");
     assert.doesNotMatch(service, /activeclinic_organization_admin/);
     assert.doesNotMatch(service, /CREATE TABLE/i);
-    assert.equal(
-      fs.existsSync(path.join(root, "db/migrations/platform/048_otp_challenges.sql")),
-      false
-    );
+    const migration = read("db/migrations/platform/048_otp_challenges.sql");
+    assert.match(migration, /CREATE TABLE IF NOT EXISTS platform\.otp_challenges/);
+    assert.doesNotMatch(migration, /\b(DROP|DELETE|TRUNCATE)\b/i);
   });
 });

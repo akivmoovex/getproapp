@@ -22,8 +22,11 @@ function hold(testInfo, name) {
     process.env.GETPRO_V13_BROWSER_AUTHORIZED !== "1" ||
     process.env.GETPRO_V13_ALLOW_DB_WRITES !== "1" ||
     process.env.GETPRO_V13_DB_STAGES_AUTHORIZED !== "1" ||
-    process.env.GETPRO_AC_STAFF_LOGIN_OTP_OBSERVER !== "1" ||
-    process.env.GETPRO_OTP_PROVIDER !== "qa-observer"
+    !(
+      (process.env.GETPRO_AC_STAFF_LOGIN_OTP_OBSERVER === "1" &&
+        process.env.GETPRO_OTP_PROVIDER === "qa-observer") ||
+      (process.env.GETPRO_OTP_QA_EMAIL === "ACTIVE" && process.env.GETPRO_OTP_PROVIDER === "resend")
+    )
   ) {
     testInfo.annotations.push({ type: "v13-result", description: "NOT_RUN" });
     throw new Error(`NOT_RUN: ${name} waits for the isolated staff OTP observer`);
@@ -61,7 +64,7 @@ async function withIsolatedDb(work) {
 async function cleanup() {
   await withIsolatedDb(async (client) => {
     await client.query(`DELETE FROM platform.otp_rate_buckets WHERE bucket_key = ANY($1::text[])`, [
-      [contextBucket(), "provider:qa-observer:email"],
+      [contextBucket(), "provider:qa-observer:email", "provider:interface:email"],
     ]);
     const identities = await client.query(
       `SELECT id FROM platform.identities WHERE email_normalized LIKE $1`,
@@ -164,11 +167,16 @@ async function startChallenge(page, member) {
   await expect(page.locator("[data-ac-otp-required='1']")).toBeVisible();
   const attemptId = await page.locator("[data-ac-otp-attempt]").getAttribute("data-ac-otp-attempt");
   expect(attemptId).toMatch(/^[0-9a-f-]{36}$/i);
-  const delivery = await page.request.get(
-    `/__platform/qa/activeclinic-recovery-otp-delivery?attemptId=${encodeURIComponent(attemptId)}`
-  );
-  expect(delivery.status()).toBe(200);
-  const code = String((await delivery.json()).code || "");
+  let code = "";
+  if (process.env.GETPRO_OTP_QA_EMAIL === "ACTIVE") {
+    code = await require("./g339-resend-mock.cjs").readResendCode(attemptId);
+  } else {
+    const delivery = await page.request.get(
+      `/__platform/qa/activeclinic-recovery-otp-delivery?attemptId=${encodeURIComponent(attemptId)}`
+    );
+    expect(delivery.status()).toBe(200);
+    code = String((await delivery.json()).code || "");
+  }
   assertDistinctCode(code);
   await expect(page.locator("body")).not.toContainText(code);
   await noSession(page);
@@ -193,6 +201,7 @@ test.describe("V13 AC staff login OTP", () => {
   const members = {};
 
   test.beforeAll(async () => {
+    await require("./g339-resend-mock.cjs").startResendMock();
     await cleanup();
     const stamp = Date.now();
     const passwordHash = await bcrypt.hash(PASSWORD, 8);
