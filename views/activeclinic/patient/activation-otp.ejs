@@ -1,0 +1,26 @@
+<section class="acp-auth-card ac-patient-card ac-patient-card--auth" data-ac-page-section="patient-activation-otp">
+  <header class="acp-auth-card__header acp-auth-card__header--centered">
+    <p class="ac-public-eyebrow"><%= (clinic && clinic.publicName) ? clinic.publicName : 'Patient portal' %></p>
+    <h1>Confirm this clinic record</h1>
+    <p class="acp-auth-card__lede">Enter the code sent to <%= maskedDestination %>. The portal account is not created until the code is accepted.</p>
+  </header>
+  <% if (error) { %>
+  <div class="ac-patient-alert ac-patient-alert--error" role="alert"><%= error %></div>
+  <% } %>
+  <form method="POST" action="/clinics/<%= clinicKey %>/patient/register">
+    <input type="hidden" name="<%= csrfField %>" value="<%= csrfToken %>"/>
+    <input type="hidden" name="phone_country" value="<%= phoneCountry %>"/>
+    <input type="hidden" name="phone_national" value="<%= phoneNational %>"/>
+    <input type="hidden" name="firstName" value="<%= firstName %>"/>
+    <input type="hidden" name="lastName" value="<%= lastName %>"/>
+    <div class="ac-patient-field">
+      <label for="ac-activation-password">Password</label>
+      <input id="ac-activation-password" name="password" type="password" autocomplete="new-password" required minlength="10"/>
+    </div>
+    <div class="ac-patient-field">
+      <label for="ac-activation-code">Verification code</label>
+      <input id="ac-activation-code" name="otp_code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required/>
+    </div>
+    <button type="submit" class="ac-patient-btn ac-btn ac-btn--primary">Create portal access</button>
+  </form>
+</section>

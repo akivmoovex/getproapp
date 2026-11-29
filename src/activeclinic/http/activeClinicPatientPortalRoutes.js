@@ -29,6 +29,7 @@ const {
 const {
   registerPatientWithGuestToken,
   registerPatientWithPhoneMatch,
+  matchUnlinkedChart,
   linkGuestBookingToPatient,
 } = require("../services/activeClinicPatientPortalRegistrationService");
 const {
@@ -58,6 +59,15 @@ const {
   peekPatientForEmailRecovery,
 } = require("../services/activeClinicPatientPortalPasswordService");
 const { qaEmailOtpActive } = require("../../platform/otp/qaEmailOtp");
+const {
+  activationOtpActive,
+  resolveActivationBinding,
+  readPendingActivation,
+  writePendingActivation,
+  clearPendingActivation,
+  beginActivationChallenge,
+  completeActivationChallenge,
+} = require("../services/activeClinicPatientActivationOtp");
 const {
   verifyPlatformIdentityPassword,
 } = require("../../platform/services/platformIdentityCredentialService");
@@ -629,7 +639,114 @@ function registerActiveClinicPatientPortalRoutes(app, deps) {
 
         let registered = null;
 
-        if (guestToken) {
+        if (!guestToken && activationOtpActive(env)) {
+          const pending = readPendingActivation(req, env);
+          const code = String((req.body && req.body.otp_code) || "").trim();
+          if (code) {
+            const samePerson = pending
+              && pending.clinicKey === clinicKey
+              && pending.organizationId === clinic.organizationId
+              && pending.firstName.toLowerCase() === firstName.toLowerCase()
+              && pending.lastName.toLowerCase() === lastName.toLowerCase();
+            if (!samePerson) {
+              clearPendingActivation(res);
+              const csrfToken = issuePageCsrf(res, env, isProduction);
+              return res.status(401).type("html").send(
+                renderPatientView("patient/register", patientViewPayload(clinic, csrfToken, {
+                  error: "Start again to request a new code.",
+                }))
+              );
+            }
+            const verified = await completeActivationChallenge(pending, code, env);
+            if (!verified.sessionComplete) {
+              const csrfToken = issuePageCsrf(res, env, isProduction);
+              return res.status(401).type("html").send(
+                renderPatientView("patient/activation-otp", {
+                  csrfToken,
+                  csrfField: CSRF_FIELD,
+                  clinicKey,
+                  clinic: clinic.clinic,
+                  maskedDestination: maskDestination(pending.destination),
+                  phoneCountry,
+                  phoneNational: phone,
+                  firstName,
+                  lastName,
+                  error: "That code was not accepted.",
+                })
+              );
+            }
+            registered = await registerPatientWithPhoneMatch(getPool(), {
+              phone,
+              phoneNational: phone,
+              password,
+              email: pending.destination,
+              firstName,
+              lastName,
+              deploymentCode,
+              organizationId: clinic.organizationId,
+              healthcareOrganizationId: clinic.healthcareOrganizationId,
+              country: phoneCountry,
+              clinicDefaultCountry: phoneCountry,
+            });
+            clearPendingActivation(res);
+          } else {
+            const matched = await matchUnlinkedChart(getPool(), {
+              phone,
+              phoneNational: phone,
+              firstName,
+              lastName,
+              organizationId: clinic.organizationId,
+              healthcareOrganizationId: clinic.healthcareOrganizationId,
+              country: phoneCountry,
+              clinicDefaultCountry: phoneCountry,
+            });
+            if (!matched.ok) {
+              registered = matched;
+            } else if (!matched.chartEmail) {
+              const csrfToken = issuePageCsrf(res, env, isProduction);
+              return res.status(400).type("html").send(
+                renderPatientView("patient/register", patientViewPayload(clinic, csrfToken, {
+                  error: "This clinic record has no email on file. The clinic must record one before portal access can be created.",
+                }))
+              );
+            } else {
+              const binding = resolveActivationBinding({
+                organizationId: clinic.organizationId,
+                healthcareOrganizationId: clinic.healthcareOrganizationId,
+                clinicKey,
+                patientId: matched.patientId,
+                chartEmail: matched.chartEmail,
+                phoneNormalized: matched.phoneNormalized,
+                firstName,
+                lastName,
+              });
+              const started = binding.ok ? await beginActivationChallenge(binding, env) : null;
+              if (!binding.ok || !started.deliveryAccepted || !writePendingActivation(res, { ...binding, attemptId: started.attemptId }, env)) {
+                const csrfToken = issuePageCsrf(res, env, isProduction);
+                return res.status(503).type("html").send(
+                  renderPatientView("patient/register", patientViewPayload(clinic, csrfToken, {
+                    error: "Portal activation is temporarily unavailable.",
+                  }))
+                );
+              }
+              const csrfToken = issuePageCsrf(res, env, isProduction);
+              return res.status(200).type("html").send(
+                renderPatientView("patient/activation-otp", {
+                  csrfToken,
+                  csrfField: CSRF_FIELD,
+                  clinicKey,
+                  clinic: clinic.clinic,
+                  maskedDestination: maskDestination(binding.destination),
+                  phoneCountry,
+                  phoneNational: phone,
+                  firstName,
+                  lastName,
+                  error: null,
+                })
+              );
+            }
+          }
+        } else if (guestToken) {
           registered = await registerPatientWithGuestToken(getPool(), {
             guestToken,
             password,

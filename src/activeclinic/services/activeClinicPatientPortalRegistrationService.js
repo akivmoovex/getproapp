@@ -298,6 +298,66 @@ async function registerPatientWithGuestToken(db, input) {
  * Register patient portal identity with phone match (no guest token).
  * Matches phone to existing patient in HCO.
  */
+async function matchUnlinkedChart(db, input) {
+  const phoneRaw = String((input && input.phone) || "").trim();
+  const firstName = String((input && input.firstName) || "").trim();
+  const lastName = String((input && input.lastName) || "").trim();
+  const organizationId = String((input && input.organizationId) || "").trim();
+  const healthcareOrganizationId = String((input && input.healthcareOrganizationId) || "").trim();
+  if (
+    !phoneRaw ||
+    !firstName ||
+    !lastName ||
+    !UUID_RE.test(organizationId) ||
+    !UUID_RE.test(healthcareOrganizationId)
+  ) {
+    return { ok: false, code: RESULT.INVALID_INPUT };
+  }
+  const phoneNorm = normalizeActiveClinicPhone({
+    phone: input.phoneNational ? null : phoneRaw,
+    phoneNational: input.phoneNational || null,
+    phoneCountry: input.country || "ZM",
+    clinicDefaultCountry: input.clinicDefaultCountry || input.country || "ZM",
+  });
+  if (!phoneNorm.ok || !phoneNorm.normalized) {
+    return {
+      ok: false,
+      code: phoneNorm.code === "phone_required" ? RESULT.PHONE_REQUIRED : RESULT.INVALID_INPUT,
+    };
+  }
+  const existingIdentity = await identityRepo.findIdentitiesByNormalizedContact(db, {
+    phoneNormalized: phoneNorm.normalized,
+  });
+  if (existingIdentity.length > 0) {
+    return { ok: false, code: RESULT.IDENTITY_EXISTS };
+  }
+  const patientMatches = await db.query(
+    `SELECT id, platform_identity_id, first_name, last_name, status, email_normalized
+     FROM activeclinic.patients
+     WHERE phone_normalized = $1
+       AND organization_id = $2
+       AND healthcare_organization_id = $3
+       AND status = 'active'
+     ORDER BY created_at DESC`,
+    [phoneNorm.normalized, organizationId, healthcareOrganizationId]
+  );
+  if (patientMatches.rows.length === 0) return { ok: false, code: RESULT.NO_MATCH };
+  if (patientMatches.rows.length > 1) return { ok: false, code: RESULT.AMBIGUOUS_MATCH };
+  const patient = patientMatches.rows[0];
+  if (patient.platform_identity_id) return { ok: false, code: RESULT.PATIENT_ALREADY_LINKED };
+  const firstNameMatch = patient.first_name && firstName.toLowerCase() === patient.first_name.toLowerCase();
+  const lastNameMatch = patient.last_name && lastName.toLowerCase() === patient.last_name.toLowerCase();
+  if (!firstNameMatch || !lastNameMatch) return { ok: false, code: RESULT.NO_MATCH };
+  const chartEmail = String(patient.email_normalized || "").trim().toLowerCase();
+  return {
+    ok: true,
+    code: RESULT.OK,
+    patientId: patient.id,
+    chartEmail: chartEmail || null,
+    phoneNormalized: phoneNorm.normalized,
+  };
+}
+
 async function registerPatientWithPhoneMatch(db, input) {
   const phoneRaw = String((input && input.phone) || "").trim();
   const password = String((input && input.password) || "");
@@ -615,5 +675,6 @@ module.exports = {
   RESULT,
   registerPatientWithGuestToken,
   registerPatientWithPhoneMatch,
+  matchUnlinkedChart,
   linkGuestBookingToPatient,
 };
