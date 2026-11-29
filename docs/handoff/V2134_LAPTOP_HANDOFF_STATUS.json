@@ -1,0 +1,116 @@
+{
+  "final": "V2134_LAPTOP_HANDOFF",
+  "capturedOn": "2026-11-29",
+  "branch": "V13",
+  "localSha": "7db0e4213a7af9106a6fa0b7f4f39e75c87651ea",
+  "remoteSha": "7db0e4213a7af9106a6fa0b7f4f39e75c87651ea",
+  "mainSha": "44eafec486a18aeef2777bbcc9683e43f68ebe0d",
+  "worktreeClean": false,
+  "hosted": {
+    "activeClinicHealth": "ok",
+    "blessBoardHealth": "ok",
+    "environment": "testing",
+    "deploymentCode": "moovex-platform-testing",
+    "gitSha": "7db0e4213a7a",
+    "displayedBranch": "V11",
+    "displayedBranchSource": "GETPRO_GIT_BRANCH",
+    "schemaCompatible": true,
+    "schemaCompatibleMeansOtpTablesExist": false
+  },
+  "otp": {
+    "activeClinicEmail": "BOUND_NOT_ACTIVE",
+    "blessBoardEmail": "BOUND_NOT_ACTIVE",
+    "hostedActivated": false,
+    "liveEmailPass": false,
+    "mailboxVerified": false,
+    "pepperPresentOnHost": false,
+    "qaRecipientApproved": false
+  },
+  "resend": {
+    "domainVerified": false,
+    "senderVerified": false,
+    "v13WorktreeEnvQaLocal": "absent",
+    "otherCheckoutKeyNameOnly": "RESEND_API_KEY",
+    "domainsRead": "HTTP 401 restricted_api_key",
+    "emailSent": false
+  },
+  "migration048": {
+    "file": "db/migrations/platform/048_otp_challenges.sql",
+    "appliedToIsolatedDatabase": true,
+    "isolatedDatabase": "getpro_v13_e2e_g78d2301",
+    "isolatedHost": "127.0.0.1:55432",
+    "appliedToHostedDatabase": false,
+    "startupAppliesIt": false
+  },
+  "backup": {
+    "backupTaken": false,
+    "restoreExecuted": false,
+    "hostedSqlExecuted": false,
+    "restoreAuthorized": false
+  },
+  "stitch": {
+    "totalScreens": 570,
+    "desktopFrames": 343,
+    "mobileFrames": 227,
+    "visuallyCompared": 12,
+    "desktopCompared": 11,
+    "mobileCompared": 6,
+    "notMeasured": 558,
+    "desktopAverage": 59,
+    "mobileAverage": 52,
+    "scoresAtLeast90": 0,
+    "g352NewlyScored": false
+  },
+  "qa": {
+    "scenarios": 64,
+    "localSupportedPass": 60,
+    "hostedPass": 0,
+    "hostedNotRun": 64,
+    "policyDisabled": 2,
+    "providerBlocked": 1,
+    "bugs": 15,
+    "g349Contract": "710/710 twice",
+    "g349Http": "41/41 twice",
+    "g349OtpSecurity": "15/15 twice",
+    "g349ActiveClinicBrowser": "36/36 twice",
+    "g349BlessBoardBrowser": "23/23 twice",
+    "g352Contract": "714/714 twice",
+    "g352Http": "41/41 twice",
+    "g352LaboratoryBrowser": "G224 passed twice",
+    "g352FullBrowser": "NOT_RUN",
+    "release": "NO-GO"
+  },
+  "localOnlyMustCopy": [
+    "public/activeclinic/ac-app.css",
+    "src/activeclinic/http/activeClinicClinicalRoutes.js",
+    "src/activeclinic/http/activeClinicDiagnosticsRoutes.js",
+    "src/activeclinic/services/laboratoryResultEntryForm.js",
+    "views/activeclinic/app/diagnostics-enter-laboratory-result-content.ejs",
+    "views/activeclinic/app/diagnostics-laboratory-worklist-content.ejs",
+    "tests/v13/contract/g348-visual-fidelity.test.js",
+    "tests/v13/unit/g352-laboratory-result-form.test.js",
+    "docs/qa/V2134_G351_FINAL_ACCEPTANCE.md",
+    "docs/qa/V2134_G351_TESTER_HANDOFF.md",
+    "docs/qa/V2134_G351_REMAINING_BLOCKERS.md",
+    "docs/qa/V2134_G352_CLINICAL_UI_REGRESSION.md",
+    "docs/qa/V2134_G352_FINAL_HANDOFF.md",
+    "docs/activeclinic/stitch/V2134_G352_IMPLEMENTATION_MATRIX.md",
+    "docs/activeclinic/stitch/V2134_G352_DESKTOP_MOBILE_PARITY.xlsx",
+    "docs/activeclinic/stitch/V2134_G352_VISUAL_BEFORE_AFTER.md",
+    "docs/activeclinic/stitch/V2134_G352_RESPONSIVE_REGRESSION.md",
+    "docs/activeclinic/stitch/evidence/g352/README.md"
+  ],
+  "gitignoredNotTransferableByGitHub": [
+    ".v13-isolated-pg/",
+    ".v13-isolated-pg/g346-fixtures.json",
+    ".v13-isolated-pg/g79-run.cjs",
+    ".v13-isolated-pg/g80-playwright.cjs",
+    ".v13-isolated-pg/role.pw",
+    ".v13-isolated-pg/data"
+  ],
+  "leaveUntracked": [
+    "bb-lifecycle.log",
+    "docs/qa/V2131_GAP_G08_FINAL_REPORT.md"
+  ],
+  "nextExactTask": "Copy the uncommitted G352 source onto the laptop, then capture the laboratory result form and encounter note against the opened Stitch images and browser-test the consultation redirect."
+}
