@@ -9,15 +9,14 @@ The briefs for G347, G348, G349, G350, and G351 were not in the worktree or the 
 | Item | Value |
 | --- | --- |
 | Local branch | V13 |
-| Local SHA | dde9f5d42d96c4477a5daf101682ce2654620c34 |
-| origin/V13 | dde9f5d42d96c4477a5daf101682ce2654620c34 |
+| Evidence commit | 8cc5be7c9057ddfb9b92629198399f46c34f2375 |
 | main | 44eafec486a18aeef2777bbcc9683e43f68ebe0d |
 | Hosted health | ActiveClinic and BlessBoard `/healthz` both returned 200 |
 | Hosted SHA | dde9f5d42d96 |
 | Hosted branch label | V11 |
 | Hosted deployment | moovex-platform-testing |
 
-The hosted commit prefix matches V13. The hosted branch label is still V11. No deploy was performed.
+The hosted commit that is running is still `dde9f5d42d96`. This docs commit was not deployed. The hosted branch label is still V11.
 
 ## Real email
 
