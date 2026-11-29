@@ -19,10 +19,56 @@
       </label>
     </div>
 
-    <div class="ac-field ac-form-group">
-      <label for="components">Components (JSON array)</label>
-      <textarea name="components" id="components" rows="6" placeholder='[{"test_name":"WBC","value_numeric":5.5,"unit":"10^9/L"}]'>[]</textarea>
+    <div class="ac-field ac-form-group" data-ac-lab-analytes="1">
+      <p id="ac-lab-analyte-label">Result components</p>
+      <div class="ac-lab-analyte">
+        <label for="analyte-hb">Hemoglobin</label>
+        <input id="analyte-hb" data-ac-analyte="Hemoglobin" data-ac-unit="g/dL" inputmode="decimal" autocomplete="off"/>
+        <span>g/dL</span>
+      </div>
+      <div class="ac-lab-analyte">
+        <label for="analyte-wbc">White cells</label>
+        <input id="analyte-wbc" data-ac-analyte="WBC" data-ac-unit="10^9/L" inputmode="decimal" autocomplete="off"/>
+        <span>10^9/L</span>
+      </div>
+      <div class="ac-lab-analyte">
+        <label for="analyte-rbc">Red cells</label>
+        <input id="analyte-rbc" data-ac-analyte="RBC" data-ac-unit="10^12/L" inputmode="decimal" autocomplete="off"/>
+        <span>10^12/L</span>
+      </div>
+      <div class="ac-lab-analyte">
+        <label for="analyte-plt">Platelets</label>
+        <input id="analyte-plt" data-ac-analyte="Platelets" data-ac-unit="10^9/L" inputmode="decimal" autocomplete="off"/>
+        <span>10^9/L</span>
+      </div>
+      <details>
+        <summary>Components as JSON</summary>
+        <label for="components">Components (JSON array)</label>
+        <textarea name="components" id="components" rows="4" placeholder='[{"test_name":"WBC","value_numeric":5.5,"unit":"10^9/L"}]'>[]</textarea>
+      </details>
     </div>
+    <script>
+      (function () {
+        var form = document.querySelector('[data-ac-screen="enter-laboratory-result"] form');
+        if (!form) return;
+        form.addEventListener("submit", function () {
+          var rows = [];
+          form.querySelectorAll("[data-ac-analyte]").forEach(function (input) {
+            var raw = String(input.value || "").trim();
+            if (!raw) return;
+            var numeric = Number(raw);
+            rows.push({
+              test_name: input.getAttribute("data-ac-analyte"),
+              value_numeric: Number.isFinite(numeric) ? numeric : null,
+              value_text: Number.isFinite(numeric) ? null : raw,
+              unit: input.getAttribute("data-ac-unit")
+            });
+          });
+          var box = form.querySelector("#components");
+          if (rows.length && box) box.value = JSON.stringify(rows);
+        });
+      }());
+    </script>
 
     <% if (pageData.resultEntry.error) { %>
     <p class="ac-alert ac-alert--danger" role="alert"><%= pageData.resultEntry.error %></p>

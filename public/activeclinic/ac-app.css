@@ -1655,6 +1655,25 @@ body.ac-app-body .ac-clinical-banner {
   background: linear-gradient(180deg, var(--color-surface), var(--ac-primary-soft));
   margin-bottom: var(--ac-space-4);
 }
+body.ac-app-body .ac-lab-analyte {
+  display: grid;
+  grid-template-columns: minmax(7rem, 1fr) minmax(6rem, 9rem) auto;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+body.ac-app-body .ac-lab-analyte input {
+  min-height: 2.75rem;
+  width: 100%;
+}
+@media (max-width: 390px) {
+  body.ac-app-body .ac-lab-analyte {
+    grid-template-columns: 1fr auto;
+  }
+  body.ac-app-body .ac-lab-analyte label {
+    grid-column: 1 / -1;
+  }
+}
 body.ac-app-body .ac-patient-banner__name {
   margin: 0;
   font-size: 1.2rem;

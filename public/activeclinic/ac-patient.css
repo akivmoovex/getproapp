@@ -684,6 +684,12 @@ form.ac-patient-form-inline {
     gap: 0.5rem;
   }
 
+  [data-ac-page-section="patient-login"] h1 {
+    font-size: 1.35rem;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
   .acp-auth-card,
   .ac-patient-auth-card,
   .ac-patient-card,
