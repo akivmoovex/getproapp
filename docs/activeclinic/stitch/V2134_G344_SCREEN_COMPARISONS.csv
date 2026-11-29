@@ -1,0 +1,5 @@
+screen_id,title,device,route,stitch_image,app_image,layout,typography,colors,components,content,responsive,weighted,functional_status,gap_class,evidence
+22391e15f8c34fc5b23927b4e7644120,P21 public home,DESKTOP,GET /,evidence/g344/stitch/22391e15f8c34fc5b23927b4e7644120.png,evidence/g344/app/home__desktop-1440__fold.png,62,70,78,55,35,60,61,Page renders,VISUAL_GAP,reviewer-assessed
+6dadae69ad0d4e4e9441e1a68b3f6282,P21 public home,MOBILE,GET /,evidence/g344/stitch/6dadae69ad0d4e4e9441e1a68b3f6282.png,evidence/g344/app/home__mobile-390__fold.png,48,65,75,45,30,40,51,Page renders,RESPONSIVE_GAP,reviewer-assessed
+85d2b873d38f4196a9b17eb35e2bc4da,P22 clinic home,DESKTOP,GET /clinics/:clinicKey,evidence/g344/stitch/85d2b873d38f4196a9b17eb35e2bc4da.png,evidence/g344/app/clinic-home__desktop-1440__fold.png,68,70,75,50,45,60,63,Page renders,VISUAL_GAP,reviewer-assessed
+4bc683c012fc465681d21655ac3d1d01,P27 patient login,DESKTOP,GET /clinics/:clinicKey/patient/login,evidence/g344/stitch/4bc683c012fc465681d21655ac3d1d01.png,evidence/g344/app/patient-login__desktop-1440__fold.png,80,75,82,70,60,70,75,Page renders,VISUAL_GAP,reviewer-assessed

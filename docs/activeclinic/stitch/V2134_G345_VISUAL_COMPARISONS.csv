@@ -1,0 +1,15 @@
+screen,device,stitch_reference,app_evidence,functional_status,desktop_score,mobile_score,tablet_usability,notes
+Public home,desktop,22391e15,g344 home desktop fold,preserved G344,61,, ,Headline and navigation still differ from Stitch. G345 reload shows the hero photograph.
+Public home,mobile,6dadae69,g344 home mobile fold,preserved G344,,51, ,Preserved. Not re-scored.
+Clinic home,desktop,85d2b873,g344 clinic home fold,preserved G344,63,, ,Preserved. Fixture clinic name is not a defect.
+Patient login,desktop,4bc683c0,g344 patient login fold plus g345 three sizes,preserved G344,75,,usable,G345 mobile card wraps the header label Sign in and shows the testing phone notice.
+Staff login,desktop and mobile,not opened this pass,g345 staff-login three sizes,rendered not scored,,,usable,Desktop split panel. Tablet keeps the split panel with wrapped feature text. Mobile is a single card. No Stitch image was opened, so no score.
+Staff workspace,desktop,not opened,g345 staff-after-login,rendered not scored,,, ,Empty operational cards and clinic setup. No Stitch image opened.
+Patients,all three,not opened,g345 patients,rendered not scored,,, ,HTTP 200.
+Appointments,all three,not opened,g345 appointments,rendered not scored,,, ,HTTP 200.
+Reception,desktop and mobile,not opened,g345 reception,rendered not scored,,,usable,Waiting called and in-service counters. Mobile wraps the third counter and shows a bottom nav. Empty queue.
+Laboratory worklist,desktop,not opened,g345 lab-worklist,rendered not scored,,, ,Empty state: no specimens in processing. Not a missing page.
+Radiology queue,desktop,not opened,g345 radiology-queue,rendered not scored,,, ,HTTP 200. Reporting screen not opened because there is no study.
+Website sections,desktop and mobile,not opened,g345 website-editor,rendered not scored,,,clipped on mobile,Desktop lists Hero Introduction Services Doctors Opening Hours and Contact Form. Mobile wraps Settings and Hide beside the section name.
+Triage vitals consultation result entry radiology report, , ,not rendered,not measured,,, ,No encounter specimen or study in the synthetic clinic.
+OTP and activation, , ,not submitted,not measured,,, ,No email was sent.

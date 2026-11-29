@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>G344 measured visual parity</title>
+<style>
+body{font-family:Public Sans,sans-serif;margin:24px;background:#f8f9ff;color:#0b1c30}
+table{border-collapse:collapse;width:100%;background:#fff}
+td,th{border:1px solid #d3e4fe;padding:8px;vertical-align:top;font-size:13px}
+img{max-width:280px;height:auto;border:1px solid #bdc9ca}
+.note{max-width:880px}
+</style>
+</head>
+<body>
+<h1>G344 measured comparisons</h1>
+<p class="note">Four pairs were scored from the images on this page. The other 566 inventory rows stay NOT_MEASURED. Pixel overlays were not produced: the Stitch frames are 2560 or 780 wide and the application shots are 1440 or 390, and no image-diff library was available. Scores are reviewer-assessed with the published weights.</p>
+<table>
+<thead><tr><th>Module</th><th>Device</th><th>Score</th><th>Status</th><th>Stitch</th><th>ActiveClinic</th><th>Visible difference</th></tr></thead>
+<tbody>
+<tr>
+<td>Public website</td><td>Desktop</td><td>61</td><td>VISUAL_GAP</td>
+<td><img src="stitch/22391e15f8c34fc5b23927b4e7644120.png" alt="Public home design"></td>
+<td><img src="app/home__desktop-1440__fold.png" alt="Public home application"></td>
+<td>Same header-and-hero structure and teal buttons. The application headline, navigation, and cards differ. The hero is a broken image description instead of a photograph.</td>
+</tr>
+<tr>
+<td>Public website</td><td>Mobile</td><td>51</td><td>RESPONSIVE_GAP</td>
+<td><img src="stitch/6dadae69ad0d4e4e9441e1a68b3f6282.png" alt="Public home mobile design"></td>
+<td><img src="app/home__mobile-390__fold.png" alt="Public home mobile application"></td>
+<td>Both stack and keep a bottom bar. The application uses a different headline, a register action, and a broken hero. The design’s clinic card and book-online grid are not the rendered page. Text stays inside the 390px width.</td>
+</tr>
+<tr>
+<td>Clinic website</td><td>Desktop</td><td>63</td><td>VISUAL_GAP</td>
+<td><img src="stitch/85d2b873d38f4196a9b17eb35e2bc4da.png" alt="Clinic home design"></td>
+<td><img src="app/clinic-home__desktop-1440__fold.png" alt="Clinic home application"></td>
+<td>Navigation, hero, phone, and hours exist in both. The application photo is missing, hours are still the template sentence, and the primary action is Request Appointment. The absent Book control is the booking policy, not a defect to add.</td>
+</tr>
+<tr>
+<td>Patient portal</td><td>Desktop</td><td>75</td><td>VISUAL_GAP</td>
+<td><img src="stitch/4bc683c012fc465681d21655ac3d1d01.png" alt="Patient login design"></td>
+<td><img src="app/patient-login__desktop-1440__fold.png" alt="Patient login application"></td>
+<td>Both are a centered card with phone, password, forgot password, and a teal submit button. The application splits the country code, shows a testing-environment line, and uses a rounder button.</td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>

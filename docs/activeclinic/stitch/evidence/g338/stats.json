@@ -1,0 +1,42 @@
+{
+  "primary": 263,
+  "internal": 199,
+  "auth": 108,
+  "total": 570,
+  "desktop": 343,
+  "mobile": 227,
+  "duplicateGroups": 4,
+  "compared": 5,
+  "notMeasured": 565,
+  "avgDesktop": 70,
+  "avgMobile": 58,
+  "primaryDesktop": 117,
+  "primaryMobile": 146,
+  "byStatus": {
+    "EXACT_ROUTE_MATCH": 4,
+    "SHARED_COMPONENT_MATCH": 22,
+    "PARTIAL_IMPLEMENTATION": 42,
+    "FUNCTIONAL_WITH_DIFFERENT_DESIGN": 367,
+    "DESIGN_ONLY": 27,
+    "NOT_IMPLEMENTED": 3,
+    "POLICY_DISABLED": 99,
+    "DUPLICATE_DESIGN": 6,
+    "UNVERIFIED": 0
+  },
+  "primary_EXACT_ROUTE_MATCH": 0,
+  "primary_SHARED_COMPONENT_MATCH": 13,
+  "primary_PARTIAL_IMPLEMENTATION": 34,
+  "primary_FUNCTIONAL_WITH_DIFFERENT_DESIGN": 98,
+  "primary_DESIGN_ONLY": 16,
+  "primary_NOT_IMPLEMENTED": 3,
+  "primary_POLICY_DISABLED": 93,
+  "primary_DUPLICATE_DESIGN": 6,
+  "primary_UNVERIFIED": 0,
+  "priority": {
+    "DESIGN_DECISION": 27,
+    "P3": 390,
+    "P1": 1,
+    "P2": 53,
+    "DEFERRED": 99
+  }
+}

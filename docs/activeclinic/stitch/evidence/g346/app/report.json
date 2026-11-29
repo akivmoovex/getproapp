@@ -1,0 +1,168 @@
+[
+  {
+    "name": "staff-login",
+    "url": "http://activeclinic.pronline.org:4195/login",
+    "title": "Sign in · ActiveClinic",
+    "visible": "Skip to content ActiveClinic home Home Register clinic ActiveClinic Run your clinic from one workspace group Patients Manage patient records seamlessly. event Appointments Smart sc"
+  },
+  {
+    "name": "workspace",
+    "status": 200
+  },
+  {
+    "name": "workspace",
+    "url": "http://activeclinic.pronline.org:4195/app",
+    "title": "Good morning, G325 Web · ActiveClinic",
+    "visible": "Skip to content Menu ActiveClinic G325 Web 1795898717640 · G325 Web 1795898717640 – Main G Home Good morning, G325 Web Sunday, Nov 29, 2026 Patients Good morning, G325 Web Clinic O"
+  },
+  {
+    "name": "reception",
+    "status": 200
+  },
+  {
+    "name": "reception",
+    "url": "http://activeclinic.pronline.org:4195/app/reception",
+    "title": "Reception queue · ActiveClinic",
+    "visible": "Skip to content Menu ActiveClinic G325 Web 1795898717640 · G325 Web 1795898717640 – Main G Home Reception Reception queue Active queue for the selected facility. Check in scheduled"
+  },
+  {
+    "name": "patients",
+    "status": 200
+  },
+  {
+    "name": "patients",
+    "url": "http://activeclinic.pronline.org:4195/app/patients",
+    "title": "Patients · ActiveClinic",
+    "visible": "Skip to content Menu ActiveClinic G325 Web 1795898717640 · G325 Web 1795898717640 – Main G Patients Patients Search and open patients in this healthcare organization. + Add Patient"
+  },
+  {
+    "name": "patient-record",
+    "status": 200
+  },
+  {
+    "name": "patient-record",
+    "url": "http://activeclinic.pronline.org:4195/app/patients/AC-2026-000001",
+    "title": "G346 Synthetic · ActiveClinic",
+    "visible": "Skip to content Menu ActiveClinic G325 Web 1795898717640 · G325 Web 1795898717640 – Main G Patients AC-2026-000001 G346 Synthetic AC-2026-000001 Edit details Print card Clinical hi"
+  },
+  {
+    "name": "encounter",
+    "status": 200
+  },
+  {
+    "name": "encounter",
+    "url": "http://activeclinic.pronline.org:4195/app/clinical/encounter/8d5c46b2-e74a-433f-bdb5-61d9a0ec540e",
+    "title": "Encounter ENC-1795916097570-ZVZ7O7 · ActiveClinic",
+    "visible": "Skip to content Menu ActiveClinic G325 Web 1795898717640 · G325 Web 1795898717640 – Main G Home Clinical Encounter Encounter ENC-1795916097570-ZVZ7O7 Patient: G346 Synthetic Triage"
+  },
+  {
+    "name": "triage",
+    "status": 200
+  },
+  {
+    "name": "triage",
+    "url": "http://activeclinic.pronline.org:4195/app/clinical/encounter/8d5c46b2-e74a-433f-bdb5-61d9a0ec540e/triage",
+    "title": "Triage assessment · ActiveClinic",
+    "visible": "Skip to content Menu ActiveClinic G325 Web 1795898717640 · G325 Web 1795898717640 – Main G Home Clinical Encounter Triage Triage assessment Chief complaint * Triage category (manua"
+  },
+  {
+    "name": "vitals",
+    "status": 200
+  },
+  {
+    "name": "vitals",
+    "url": "http://activeclinic.pronline.org:4195/app/clinical/encounter/8d5c46b2-e74a-433f-bdb5-61d9a0ec540e/vitals",
+    "title": "Vitals & Observations · ActiveClinic",
+    "visible": "Skip to content Menu ActiveClinic G325 Web 1795898717640 · G325 Web 1795898717640 – Main G Home Clinical Encounter Vitals Vitals & Observations Record encounter vitals. One observa"
+  },
+  {
+    "name": "consultation",
+    "status": 404
+  },
+  {
+    "name": "consultation",
+    "url": "http://activeclinic.pronline.org:4195/app/clinical/encounter/8d5c46b2-e74a-433f-bdb5-61d9a0ec540e/consultation",
+    "title": "Not found · ActiveClinic",
+    "visible": "Skip to content ⌕ Page not found That page is not available, or you do not have access to it. Back to home"
+  },
+  {
+    "name": "lab-worklist",
+    "status": 200
+  },
+  {
+    "name": "lab-worklist",
+    "url": "http://activeclinic.pronline.org:4195/app/diagnostics/laboratory/worklist",
+    "title": "Laboratory worklist · ActiveClinic",
+    "visible": "Skip to content Menu ActiveClinic G325 Web 1795898717640 · G325 Web 1795898717640 – Main G Home Diagnostics Laboratory Worklist Laboratory worklist Specimens in processing SPEC-179"
+  },
+  {
+    "name": "lab-result",
+    "status": 403
+  },
+  {
+    "name": "lab-result",
+    "url": "http://activeclinic.pronline.org:4195/app/diagnostics/laboratory/request/98e414fb-2a68-4d5d-b40f-856835d43004/result",
+    "title": "Result entry unavailable · ActiveClinic",
+    "visible": "Skip to content ⚠ Result entry unavailable That status change is not allowed. Sign in"
+  },
+  {
+    "name": "radiology-queue",
+    "status": 200
+  },
+  {
+    "name": "radiology-queue",
+    "url": "http://activeclinic.pronline.org:4195/app/diagnostics/radiology/queue",
+    "title": "Radiology request queue · ActiveClinic",
+    "visible": "Skip to content Menu ActiveClinic G325 Web 1795898717640 · G325 Web 1795898717640 – Main G Home Diagnostics Radiology Queue Radiology request queue Pending studies at G325 Web 1795"
+  },
+  {
+    "name": "radiology-report",
+    "status": 403
+  },
+  {
+    "name": "radiology-report",
+    "url": "http://activeclinic.pronline.org:4195/app/diagnostics/radiology/request/c9da4bd3-c171-42ca-8beb-6f7e0a7da84d/report",
+    "title": "Report entry unavailable · ActiveClinic",
+    "visible": "Skip to content ⚠ Report entry unavailable That status change is not allowed. Sign in"
+  },
+  {
+    "name": "website-editor",
+    "status": 200
+  },
+  {
+    "name": "website-editor",
+    "url": "http://activeclinic.pronline.org:4195/app/settings/website/sections",
+    "title": "Sections · ActiveClinic",
+    "visible": "Skip to content Menu ActiveClinic G325 Web 1795898717640 · G325 Web 1795898717640 – Main G Clinic Editor Preview Publish G325 Web 1795898717640 Draft Mode edit_note Editor layers L"
+  },
+  {
+    "name": "print-card",
+    "status": 200
+  },
+  {
+    "name": "print-card",
+    "url": "http://activeclinic.pronline.org:4195/app/patients/AC-2026-000001/print-card",
+    "title": "Patient card · ActiveClinic",
+    "visible": "Skip to content Menu ActiveClinic G325 Web 1795898717640 · G325 Web 1795898717640 – Main G Patients AC-2026-000001 Print card Patient card AC-2026-000001 Back to profile Print card"
+  },
+  {
+    "name": "patient-login",
+    "status": 200
+  },
+  {
+    "name": "patient-login",
+    "url": "http://activeclinic.pronline.org:4195/clinics/g325-web-1795898717640/patient/login",
+    "title": "Sign in · Patient Portal",
+    "visible": "Skip to content G325 Web 1795898717640 Patient Portal Clinic website Sign in G325 WEB 1795898717640 Patient portal sign in You are signing in to this clinic through ActiveClinic. O"
+  },
+  {
+    "name": "public-home",
+    "status": 200
+  },
+  {
+    "name": "public-home",
+    "url": "http://activeclinic.pronline.org:4195/",
+    "title": "ActiveClinic",
+    "visible": "Skip to content Open menu ☰ health_and_safety ActiveClinic UNKNOWN testing Login hub Unified Healthcare Platform Healthcare Precision, Human Warmth. The all-in-one platform for mod"
+  }
+]

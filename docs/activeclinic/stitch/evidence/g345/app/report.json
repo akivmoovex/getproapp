@@ -1,0 +1,206 @@
+[
+  {
+    "name": "staff-login",
+    "label": "desktop-1440",
+    "url": "http://activeclinic.pronline.org:4195/login",
+    "title": "Sign in · ActiveClinic"
+  },
+  {
+    "name": "staff-login",
+    "label": "tablet-768",
+    "url": "http://activeclinic.pronline.org:4195/login",
+    "title": "Sign in · ActiveClinic"
+  },
+  {
+    "name": "staff-login",
+    "label": "mobile-390",
+    "url": "http://activeclinic.pronline.org:4195/login",
+    "title": "Sign in · ActiveClinic"
+  },
+  {
+    "name": "staff-after-login",
+    "label": "desktop-1440",
+    "url": "http://activeclinic.pronline.org:4195/app",
+    "title": "Good evening, G325 Web · ActiveClinic"
+  },
+  {
+    "name": "staff-after-login",
+    "label": "tablet-768",
+    "url": "http://activeclinic.pronline.org:4195/app",
+    "title": "Good evening, G325 Web · ActiveClinic"
+  },
+  {
+    "name": "staff-after-login",
+    "label": "mobile-390",
+    "url": "http://activeclinic.pronline.org:4195/app",
+    "title": "Good evening, G325 Web · ActiveClinic"
+  },
+  {
+    "name": "patients",
+    "status": 200,
+    "url": "http://activeclinic.pronline.org:4195/app/patients",
+    "title": "Patients · ActiveClinic"
+  },
+  {
+    "name": "patients",
+    "label": "desktop-1440",
+    "url": "http://activeclinic.pronline.org:4195/app/patients",
+    "title": "Patients · ActiveClinic"
+  },
+  {
+    "name": "patients",
+    "label": "tablet-768",
+    "url": "http://activeclinic.pronline.org:4195/app/patients",
+    "title": "Patients · ActiveClinic"
+  },
+  {
+    "name": "patients",
+    "label": "mobile-390",
+    "url": "http://activeclinic.pronline.org:4195/app/patients",
+    "title": "Patients · ActiveClinic"
+  },
+  {
+    "name": "appointments",
+    "status": 200,
+    "url": "http://activeclinic.pronline.org:4195/app/appointments",
+    "title": "Appointments · ActiveClinic"
+  },
+  {
+    "name": "appointments",
+    "label": "desktop-1440",
+    "url": "http://activeclinic.pronline.org:4195/app/appointments",
+    "title": "Appointments · ActiveClinic"
+  },
+  {
+    "name": "appointments",
+    "label": "tablet-768",
+    "url": "http://activeclinic.pronline.org:4195/app/appointments",
+    "title": "Appointments · ActiveClinic"
+  },
+  {
+    "name": "appointments",
+    "label": "mobile-390",
+    "url": "http://activeclinic.pronline.org:4195/app/appointments",
+    "title": "Appointments · ActiveClinic"
+  },
+  {
+    "name": "reception",
+    "status": 200,
+    "url": "http://activeclinic.pronline.org:4195/app/reception",
+    "title": "Reception queue · ActiveClinic"
+  },
+  {
+    "name": "reception",
+    "label": "desktop-1440",
+    "url": "http://activeclinic.pronline.org:4195/app/reception",
+    "title": "Reception queue · ActiveClinic"
+  },
+  {
+    "name": "reception",
+    "label": "tablet-768",
+    "url": "http://activeclinic.pronline.org:4195/app/reception",
+    "title": "Reception queue · ActiveClinic"
+  },
+  {
+    "name": "reception",
+    "label": "mobile-390",
+    "url": "http://activeclinic.pronline.org:4195/app/reception",
+    "title": "Reception queue · ActiveClinic"
+  },
+  {
+    "name": "lab-worklist",
+    "status": 200,
+    "url": "http://activeclinic.pronline.org:4195/app/diagnostics/laboratory/worklist",
+    "title": "Laboratory worklist · ActiveClinic"
+  },
+  {
+    "name": "lab-worklist",
+    "label": "desktop-1440",
+    "url": "http://activeclinic.pronline.org:4195/app/diagnostics/laboratory/worklist",
+    "title": "Laboratory worklist · ActiveClinic"
+  },
+  {
+    "name": "lab-worklist",
+    "label": "tablet-768",
+    "url": "http://activeclinic.pronline.org:4195/app/diagnostics/laboratory/worklist",
+    "title": "Laboratory worklist · ActiveClinic"
+  },
+  {
+    "name": "lab-worklist",
+    "label": "mobile-390",
+    "url": "http://activeclinic.pronline.org:4195/app/diagnostics/laboratory/worklist",
+    "title": "Laboratory worklist · ActiveClinic"
+  },
+  {
+    "name": "radiology-queue",
+    "status": 200,
+    "url": "http://activeclinic.pronline.org:4195/app/diagnostics/radiology/queue",
+    "title": "Radiology request queue · ActiveClinic"
+  },
+  {
+    "name": "radiology-queue",
+    "label": "desktop-1440",
+    "url": "http://activeclinic.pronline.org:4195/app/diagnostics/radiology/queue",
+    "title": "Radiology request queue · ActiveClinic"
+  },
+  {
+    "name": "radiology-queue",
+    "label": "tablet-768",
+    "url": "http://activeclinic.pronline.org:4195/app/diagnostics/radiology/queue",
+    "title": "Radiology request queue · ActiveClinic"
+  },
+  {
+    "name": "radiology-queue",
+    "label": "mobile-390",
+    "url": "http://activeclinic.pronline.org:4195/app/diagnostics/radiology/queue",
+    "title": "Radiology request queue · ActiveClinic"
+  },
+  {
+    "name": "website-editor",
+    "status": 200,
+    "url": "http://activeclinic.pronline.org:4195/app/settings/website/sections",
+    "title": "Sections · ActiveClinic"
+  },
+  {
+    "name": "website-editor",
+    "label": "desktop-1440",
+    "url": "http://activeclinic.pronline.org:4195/app/settings/website/sections",
+    "title": "Sections · ActiveClinic"
+  },
+  {
+    "name": "website-editor",
+    "label": "tablet-768",
+    "url": "http://activeclinic.pronline.org:4195/app/settings/website/sections",
+    "title": "Sections · ActiveClinic"
+  },
+  {
+    "name": "website-editor",
+    "label": "mobile-390",
+    "url": "http://activeclinic.pronline.org:4195/app/settings/website/sections",
+    "title": "Sections · ActiveClinic"
+  },
+  {
+    "name": "patient-login",
+    "status": 200,
+    "url": "http://activeclinic.pronline.org:4195/clinics/g325-web-1795898717640/patient/login",
+    "title": "Sign in · Patient Portal"
+  },
+  {
+    "name": "patient-login",
+    "label": "desktop-1440",
+    "url": "http://activeclinic.pronline.org:4195/clinics/g325-web-1795898717640/patient/login",
+    "title": "Sign in · Patient Portal"
+  },
+  {
+    "name": "patient-login",
+    "label": "tablet-768",
+    "url": "http://activeclinic.pronline.org:4195/clinics/g325-web-1795898717640/patient/login",
+    "title": "Sign in · Patient Portal"
+  },
+  {
+    "name": "patient-login",
+    "label": "mobile-390",
+    "url": "http://activeclinic.pronline.org:4195/clinics/g325-web-1795898717640/patient/login",
+    "title": "Sign in · Patient Portal"
+  }
+]
