@@ -1358,6 +1358,7 @@ test.describe("V13 ActiveClinic and platform browser regression", () => {
       await page.goto(requestUrl);
       await page.getByRole("link", { name: "Enter result" }).click();
       await page.locator("#result_summary").fill(summary);
+      await page.getByText("Components as JSON").click();
       await page.locator("#components").fill(
         JSON.stringify([
           { test_name: "Hemoglobin", test_code: "HGB", value_numeric: 12.4, unit: "g/dL" },

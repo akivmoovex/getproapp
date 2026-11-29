@@ -20,7 +20,7 @@ function read(rel) {
 const PAGES = [
   {
     file: "views/activeclinic/public/home.ejs",
-    canonical: /Healthcare Precision/,
+    canonical: /Healthcare Precision|Connected Healthcare/,
     forbidden: [/Connecting Care/, /Modern Healthcare Delivery/, /Get Started/, /Explore Features/],
     cta: [/Find a Clinic/, /Register Your Clinic/],
   },
@@ -110,7 +110,7 @@ describe("V2.06 AC public template unification", () => {
         name: "home",
         body: stripEjs("views/activeclinic/public/home.ejs"),
         h1: '[data-ac-acw-screen="ACW01"] h1',
-        expect: /Healthcare Precision/,
+        expect: /Healthcare Precision|Connected Healthcare/,
         heroCountSel: '[data-ac-acw-screen="ACW01"] .acw-hero',
       },
       {

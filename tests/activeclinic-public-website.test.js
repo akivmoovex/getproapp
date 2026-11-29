@@ -186,7 +186,7 @@ describe("ActiveClinic public website (P20–P26)", () => {
     assert.match(home.text, /data-ac-page-section="public-home"/);
     assert.match(home.text, /Find a Clinic/);
     assert.match(home.text, /data-ac-home-section="what-is"/);
-    assert.match(home.text, /Healthcare Precision/);
+    assert.match(home.text, /Connected Healthcare/);
     assert.match(home.text, /What is ActiveClinic\?/);
 
     const about = await request(app).get("/about");
