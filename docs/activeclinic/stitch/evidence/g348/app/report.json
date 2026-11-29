@@ -1,0 +1,187 @@
+[
+  {
+    "name": "public-home",
+    "size": "desktop-1440",
+    "overflow": false,
+    "title": "ActiveClinic",
+    "url": "http://activeclinic.pronline.org:4196/",
+    "hero": {
+      "found": true,
+      "complete": true,
+      "width": 512,
+      "src": "https://blessboard.pronline.org/media/testing/platform/activeclinic/stitch/ACW01-01-ActiveClinic-Home-Desktop-1.jpg"
+    },
+    "headline": "Connected Healthcare for Zambia"
+  },
+  {
+    "name": "patient-login",
+    "size": "desktop-1440",
+    "overflow": false,
+    "title": "Sign in · Patient Portal",
+    "url": "http://activeclinic.pronline.org:4196/clinics/g325-web-1795898717640/patient/login"
+  },
+  {
+    "name": "public-home",
+    "size": "tablet-768",
+    "overflow": false,
+    "title": "ActiveClinic",
+    "url": "http://activeclinic.pronline.org:4196/",
+    "hero": {
+      "found": true,
+      "complete": true,
+      "width": 512,
+      "src": "https://blessboard.pronline.org/media/testing/platform/activeclinic/stitch/ACW01-01-ActiveClinic-Home-Desktop-1.jpg"
+    },
+    "headline": "Connected Healthcare for Zambia"
+  },
+  {
+    "name": "patient-login",
+    "size": "tablet-768",
+    "overflow": false,
+    "title": "Sign in · Patient Portal",
+    "url": "http://activeclinic.pronline.org:4196/clinics/g325-web-1795898717640/patient/login"
+  },
+  {
+    "name": "public-home",
+    "size": "mobile-390",
+    "overflow": false,
+    "title": "ActiveClinic",
+    "url": "http://activeclinic.pronline.org:4196/",
+    "hero": {
+      "found": true,
+      "complete": true,
+      "width": 512,
+      "src": "https://blessboard.pronline.org/media/testing/platform/activeclinic/stitch/ACW01-01-ActiveClinic-Home-Desktop-1.jpg"
+    },
+    "headline": "Connected Healthcare for Zambia"
+  },
+  {
+    "name": "patient-login",
+    "size": "mobile-390",
+    "overflow": false,
+    "title": "Sign in · Patient Portal",
+    "url": "http://activeclinic.pronline.org:4196/clinics/g325-web-1795898717640/patient/login"
+  },
+  {
+    "name": "after-login",
+    "url": "http://activeclinic.pronline.org:4196/app",
+    "title": "Good morning, G325 Web · ActiveClinic"
+  },
+  {
+    "name": "lab-result",
+    "size": "desktop-1440",
+    "status": 200,
+    "url": "http://activeclinic.pronline.org:4196/app/diagnostics/laboratory/request/5244a789-02d5-4b9c-a454-609e959ea01d/result"
+  },
+  {
+    "name": "lab-result",
+    "size": "desktop-1440",
+    "overflow": true,
+    "title": "Enter laboratory result · ActiveClinic",
+    "url": "http://activeclinic.pronline.org:4196/app/diagnostics/laboratory/request/5244a789-02d5-4b9c-a454-609e959ea01d/result"
+  },
+  {
+    "name": "website-editor",
+    "size": "desktop-1440",
+    "status": 200,
+    "url": "http://activeclinic.pronline.org:4196/app/settings/website/sections"
+  },
+  {
+    "name": "website-editor",
+    "size": "desktop-1440",
+    "overflow": false,
+    "title": "Sections · ActiveClinic",
+    "url": "http://activeclinic.pronline.org:4196/app/settings/website/sections"
+  },
+  {
+    "name": "reception",
+    "size": "desktop-1440",
+    "status": 200,
+    "url": "http://activeclinic.pronline.org:4196/app/reception"
+  },
+  {
+    "name": "reception",
+    "size": "desktop-1440",
+    "overflow": true,
+    "title": "Reception queue · ActiveClinic",
+    "url": "http://activeclinic.pronline.org:4196/app/reception"
+  },
+  {
+    "name": "lab-result",
+    "size": "tablet-768",
+    "status": 200,
+    "url": "http://activeclinic.pronline.org:4196/app/diagnostics/laboratory/request/5244a789-02d5-4b9c-a454-609e959ea01d/result"
+  },
+  {
+    "name": "lab-result",
+    "size": "tablet-768",
+    "overflow": false,
+    "title": "Enter laboratory result · ActiveClinic",
+    "url": "http://activeclinic.pronline.org:4196/app/diagnostics/laboratory/request/5244a789-02d5-4b9c-a454-609e959ea01d/result"
+  },
+  {
+    "name": "website-editor",
+    "size": "tablet-768",
+    "status": 200,
+    "url": "http://activeclinic.pronline.org:4196/app/settings/website/sections"
+  },
+  {
+    "name": "website-editor",
+    "size": "tablet-768",
+    "overflow": false,
+    "title": "Sections · ActiveClinic",
+    "url": "http://activeclinic.pronline.org:4196/app/settings/website/sections"
+  },
+  {
+    "name": "reception",
+    "size": "tablet-768",
+    "status": 200,
+    "url": "http://activeclinic.pronline.org:4196/app/reception"
+  },
+  {
+    "name": "reception",
+    "size": "tablet-768",
+    "overflow": false,
+    "title": "Reception queue · ActiveClinic",
+    "url": "http://activeclinic.pronline.org:4196/app/reception"
+  },
+  {
+    "name": "lab-result",
+    "size": "mobile-390",
+    "status": 200,
+    "url": "http://activeclinic.pronline.org:4196/app/diagnostics/laboratory/request/5244a789-02d5-4b9c-a454-609e959ea01d/result"
+  },
+  {
+    "name": "lab-result",
+    "size": "mobile-390",
+    "overflow": false,
+    "title": "Enter laboratory result · ActiveClinic",
+    "url": "http://activeclinic.pronline.org:4196/app/diagnostics/laboratory/request/5244a789-02d5-4b9c-a454-609e959ea01d/result"
+  },
+  {
+    "name": "website-editor",
+    "size": "mobile-390",
+    "status": 200,
+    "url": "http://activeclinic.pronline.org:4196/app/settings/website/sections"
+  },
+  {
+    "name": "website-editor",
+    "size": "mobile-390",
+    "overflow": false,
+    "title": "Sections · ActiveClinic",
+    "url": "http://activeclinic.pronline.org:4196/app/settings/website/sections"
+  },
+  {
+    "name": "reception",
+    "size": "mobile-390",
+    "status": 200,
+    "url": "http://activeclinic.pronline.org:4196/app/reception"
+  },
+  {
+    "name": "reception",
+    "size": "mobile-390",
+    "overflow": false,
+    "title": "Reception queue · ActiveClinic",
+    "url": "http://activeclinic.pronline.org:4196/app/reception"
+  }
+]
